@@ -11,6 +11,10 @@ import { SectionTitle } from '../components/ui/GlassCard';
 import { useGallery, type FotoGaleria } from '../hooks/useGallery';
 import { useAuth } from '../context/AuthContext';
 
+// Rotación fija por posición (no aleatoria) para que la pared de polaroids se
+// vea "desordenada" a propósito, pero sin saltar de lugar en cada render.
+const ROTACIONES = [-3, 2, -2.5, 3, -1.5, 1.5];
+
 export function Gallery() {
   const { fotos, apiAvailable, uploading, upload, remove } = useGallery();
   const { puedeEditar } = useAuth();
@@ -44,7 +48,12 @@ export function Gallery() {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="mb-8 flex flex-wrap items-start justify-between gap-4"
+      >
         <SectionTitle eyebrow="Recuerdos" title="Galería" subtitle="Momentos que quiero conservar tal cual fueron." />
 
         {apiAvailable && puedeEditar && (
@@ -76,16 +85,26 @@ export function Gallery() {
             </button>
           </div>
         )}
-      </div>
+      </motion.div>
 
       {fotos.length === 0 && (
-        <div className="glass rounded-2xl p-10 text-center text-sm text-text-muted">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4 }}
+          className="glass rounded-2xl p-10 text-center text-sm text-text-muted"
+        >
           Todavía no hay fotos aquí. Agrega la primera con el botón de arriba.
-        </div>
+        </motion.div>
       )}
 
       {fotos.length > 0 && (
-        <div className="glass mb-10 overflow-hidden rounded-2xl p-3 sm:p-4">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="glass mb-12 overflow-hidden rounded-2xl p-3 sm:p-4"
+        >
           <Swiper
             modules={[Navigation, Pagination]}
             navigation
@@ -105,37 +124,59 @@ export function Gallery() {
               </SwiperSlide>
             ))}
           </Swiper>
-        </div>
+        </motion.div>
       )}
 
-      {/* Masonry: el ancho/alto natural de cada foto define la altura de su columna */}
-      <div className="columns-2 gap-4 sm:columns-3 [column-fill:_balance] [&>*]:mb-4">
-        {fotos.map((foto, i) => (
-          <motion.div
-            key={foto.id}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ delay: (i % 6) * 0.05, duration: 0.4 }}
-            className="glass-hover group relative w-full overflow-hidden rounded-xl border border-border"
-          >
-            <button onClick={() => setSeleccionada(foto)} className="block w-full">
-              <img src={foto.url} alt={foto.titulo} className="w-full object-cover" loading="lazy" />
-            </button>
-            {foto.puedeEliminar && puedeEditar && (
+      {/* Pared de polaroids: cada foto vive en su propio marco, sin estirarla
+          ni recortarla mal (object-cover mantiene su proporción, solo recorta
+          el sobrante). La rotación y el "columns" les dan el look de pared
+          desordenada a propósito. */}
+      <div className="columns-2 gap-x-6 gap-y-8 sm:columns-3">
+        {fotos.map((foto, i) => {
+          const rotacion = ROTACIONES[i % ROTACIONES.length];
+          return (
+            <motion.div
+              key={foto.id}
+              initial={{ opacity: 0, y: 24, rotate: rotacion * 2.5 }}
+              whileInView={{ opacity: 1, y: 0, rotate: rotacion }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ delay: (i % 6) * 0.07, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ rotate: 0, y: -8, scale: 1.045, transition: { duration: 0.25 } }}
+              className="group relative mb-6 break-inside-avoid cursor-pointer"
+              style={{ transformOrigin: 'center bottom' }}
+            >
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDelete(foto);
-                }}
-                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition-opacity hover:bg-red group-hover:opacity-100"
-                aria-label="Eliminar foto"
+                onClick={() => setSeleccionada(foto)}
+                className="block w-full rounded-[3px] bg-[#fafaf7] p-2.5 pb-7 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.55)] transition-shadow duration-300 group-hover:shadow-[0_20px_35px_-10px_rgba(0,0,0,0.65)]"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <span className="block aspect-[4/5] w-full overflow-hidden bg-panel-2">
+                  <motion.img
+                    layoutId={`foto-${foto.id}`}
+                    src={foto.url}
+                    alt={foto.titulo}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </span>
+                <span className="mt-2.5 block truncate px-1 text-center font-display text-[13px] italic text-black/60">
+                  {foto.titulo || 'Sin título'}
+                </span>
               </button>
-            )}
-          </motion.div>
-        ))}
+              {foto.puedeEliminar && puedeEditar && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDelete(foto);
+                  }}
+                  className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white opacity-0 backdrop-blur transition-opacity hover:bg-red group-hover:opacity-100"
+                  aria-label="Eliminar foto"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </motion.div>
+          );
+        })}
       </div>
 
       <AnimatePresence>
@@ -147,19 +188,21 @@ export function Gallery() {
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
             onClick={() => setSeleccionada(null)}
           >
-            <button
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.15 }}
               onClick={() => setSeleccionada(null)}
               className="absolute right-5 top-5 rounded-lg p-2 text-white/70 hover:text-white"
             >
               <X className="h-6 w-6" />
-            </button>
+            </motion.button>
             <motion.img
-              initial={{ scale: 0.92, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
+              layoutId={`foto-${seleccionada.id}`}
+              transition={{ type: 'spring', stiffness: 260, damping: 28 }}
               src={seleccionada.url}
               alt={seleccionada.titulo}
-              className="max-h-[85vh] max-w-full rounded-xl object-contain"
+              className="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             />
           </motion.div>

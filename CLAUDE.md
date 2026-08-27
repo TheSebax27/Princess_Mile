@@ -180,6 +180,36 @@ Repo local en `C:\SebastianProyectos\Mile\Princess_Mile`, rama `main`, con remot
 `origin` configurado. Historial corto (proyecto reciente, ~5 commits al momento de
 este documento).
 
+## Fondo animado global (`AnimatedBackground`)
+
+`src/components/ui/AnimatedBackground.tsx` — componente reutilizable que renderiza:
+- Un **canvas de estrellas** (partículas rosa-rojizas que parpadean suavemente)
+- Dos **orbs de glow** (rojo oscuro, con animación `driftA/driftB` que flotan)
+- Dos **ribbons SVG** (líneas curvas rojas con efecto de trazo que se dibuja +
+  shimmer, mezcladas con `mix-blend-mode: screen`)
+
+Se usa en **dos lugares**:
+1. `Login.tsx` — dentro de `.login-stage` (cubre todo el viewport detrás de la card)
+2. `AppLayout.tsx` — dentro de `.app-stage` (fondo fijo detrás de sidebar + contenido;
+   sidebar y header son semi-transparentes con `backdrop-blur-xl` así que las estrellas
+   se ven sutilmente a través)
+
+Todos los keyframes y estilos del fondo + la card del login están en `src/index.css`
+(sección "Animated background" y "Login stage & card"). La antigua clase `.noise-bg` ya
+no se usa en ningún componente pero su definición CSS se mantiene por compatibilidad.
+
+## Login rediseñado
+
+`src/pages/Login.tsx` — diseño premium con:
+- Card glassmorphism oscura con borde rojo sutil y sombra de glow
+- Anillo con corazón latiendo (heartbeat) y onda expansiva
+- Divisor con líneas degradadas y diamante rojo central
+- Campos con iconos a la izquierda (User, Lock) y toggle ojo para contraseña
+- Botón "Entrar" con gradiente rojo y efecto sheen (brillo que recorre el botón)
+- Botón de huella digital decorativo
+- Toggle "Crear cuenta" / "Entrá" — toda la lógica de auth sigue igual (`login()`,
+  `signup()`, manejo de errores, confirmación de correo)
+
 ## Convenciones
 
 - Todo el código de dominio (UI visible, comentarios de negocio, nombres de tabla/campo)

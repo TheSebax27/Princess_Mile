@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
+import { AnimatedBackground } from '../ui/AnimatedBackground';
 import { X } from 'lucide-react';
 
 export function AppLayout() {
@@ -10,7 +11,8 @@ export function AppLayout() {
   const location = useLocation();
 
   return (
-    <div className="noise-bg flex h-screen w-screen overflow-hidden text-white">
+    <div className="app-stage flex h-screen w-screen overflow-hidden text-white">
+      <AnimatedBackground />
       {/* Desktop sidebar */}
       <div className="relative z-10 hidden lg:block">
         <Sidebar />

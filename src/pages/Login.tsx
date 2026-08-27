@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, Loader2 } from 'lucide-react';
+import { Loader2, Eye, EyeOff, User, Lock, ArrowRight, Fingerprint } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { configDemo } from '../data/demoData';
+import { AnimatedBackground } from '../components/ui/AnimatedBackground';
 
 export function Login() {
   const { login, signup } = useAuth();
@@ -10,6 +10,7 @@ export function Login() {
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPwd, setShowPwd] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -35,76 +36,148 @@ export function Login() {
   };
 
   return (
-    <div className="noise-bg flex min-h-screen items-center justify-center px-6">
+    <div className="login-stage">
+      <AnimatedBackground />
+
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="glass w-full max-w-md rounded-3xl px-8 py-12 text-center sm:px-12"
+        initial={{ opacity: 0, y: 28, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1], delay: 0.15 }}
+        className="login-card"
       >
-        <motion.div
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.15, duration: 0.5 }}
-          className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-red/15"
-        >
-          <Heart className="h-6 w-6 text-red-bright" fill="currentColor" />
-        </motion.div>
+        {/* Icon ring con heartbeat */}
+        <div className="icon-ring">
+          <svg viewBox="0 0 24 24" fill="#ff2d3a" className="icon-ring-heart">
+            <path d="M12 21s-6.7-4.35-9.3-8.1C.9 10.2 1.4 6.6 4.3 5c2.2-1.2 4.7-.5 6.2 1.4l1.5 1.9 1.5-1.9C15 4.5 17.5 3.8 19.7 5c2.9 1.6 3.4 5.2 1.6 7.9C18.7 16.65 12 21 12 21z" />
+          </svg>
+        </div>
 
-        <h1 className="font-display text-3xl font-semibold sm:text-4xl">princesa-Mile</h1>
-        <p className="mt-3 text-sm text-text-muted sm:text-base">{configDemo.lema}</p>
+        <h1 className="font-display text-[34px] font-bold tracking-[0.2px] text-[#f3ede9] sm:text-4xl">
+          princesa-Mile
+        </h1>
 
-        <form onSubmit={handleSubmit} className="mt-9 space-y-3">
+        {/* Divider diamante */}
+        <div className="login-divider">
+          <span className="login-divider-line" />
+          <span className="login-divider-diamond" />
+          <span className="login-divider-line" />
+        </div>
+
+        <p className="mb-7 text-[14.5px] leading-relaxed text-[#9c9096]">
+          Un lugar donde cada recuerdo<br />encuentra su espacio.
+        </p>
+
+        <form onSubmit={handleSubmit} className="w-full text-left">
           <AnimatePresence initial={false}>
             {modo === 'crear' && (
-              <motion.input
+              <motion.div
                 key="nombre"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                type="text"
-                value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
-                placeholder="Tu nombre"
-                required
-                className="w-full rounded-xl border border-border bg-panel/70 px-4 py-3 text-center text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none focus:ring-2 focus:ring-red/20"
-              />
+                initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                animate={{ opacity: 1, height: 'auto', marginBottom: 16 }}
+                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                className="login-field-wrap"
+              >
+                <div className="login-field">
+                  <span className="login-field-icon-left">
+                    <User size={17} />
+                  </span>
+                  <input
+                    type="text"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    placeholder="tu nombre"
+                    required
+                    autoComplete="name"
+                  />
+                </div>
+              </motion.div>
             )}
           </AnimatePresence>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Correo"
-            required
-            className="w-full rounded-xl border border-border bg-panel/70 px-4 py-3 text-center text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none focus:ring-2 focus:ring-red/20"
-          />
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Contraseña"
-            required
-            minLength={6}
-            className="w-full rounded-xl border border-border bg-panel/70 px-4 py-3 text-center text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none focus:ring-2 focus:ring-red/20"
-          />
 
-          <button
-            type="submit"
-            disabled={cargando}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-dark to-red px-4 py-3 text-sm font-semibold tracking-wide text-white shadow-lg shadow-red/20 transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-red/30 active:translate-y-0 disabled:opacity-60"
-          >
-            {cargando && <Loader2 className="h-4 w-4 animate-spin" />}
-            {modo === 'entrar' ? 'Entrar' : 'Crear cuenta'}
+          <div className="login-field mb-4">
+            <span className="login-field-icon-left">
+              <User size={17} />
+            </span>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="tu correo electrónico"
+              required
+              autoComplete="username"
+            />
+          </div>
+
+          <div className="login-field mb-4">
+            <span className="login-field-icon-left">
+              <Lock size={17} />
+            </span>
+            <input
+              type={showPwd ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+              required
+              minLength={6}
+              autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPwd(!showPwd)}
+              className="login-field-icon-right"
+              tabIndex={-1}
+            >
+              {showPwd ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+
+          <button type="submit" disabled={cargando} className="btn-enter">
+            {cargando ? (
+              <Loader2 className="h-[17px] w-[17px] animate-spin" />
+            ) : (
+              <>
+                {modo === 'entrar' ? 'Entrar' : 'Crear cuenta'}
+                <ArrowRight size={17} />
+              </>
+            )}
           </button>
         </form>
 
-        {error && <p className="mt-3 text-xs text-red-bright">{error}</p>}
-        {info && <p className="mt-3 text-xs text-text-muted">{info}</p>}
+        {error && (
+          <motion.p
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-3 text-center text-xs text-[#ff3b48]"
+          >
+            {error}
+          </motion.p>
+        )}
+        {info && (
+          <motion.p
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-3 text-center text-xs text-[#9c9096]"
+          >
+            {info}
+          </motion.p>
+        )}
 
-        <button onClick={cambiarModo} className="mt-6 text-xs text-text-muted underline decoration-dotted hover:text-red-bright">
-          {modo === 'entrar' ? '¿No tenés cuenta? Creá una' : '¿Ya tenés cuenta? Entrá'}
+        {/* Separador "o" */}
+        <div className="login-or-divider">
+          <span className="login-or-line" /> o <span className="login-or-line" />
+        </div>
+
+        {/* Fingerprint */}
+        <button type="button" className="login-fingerprint" title="Ingresar con huella">
+          <Fingerprint size={24} />
         </button>
+
+        <p className="text-center text-[13.5px] text-[#9c9096]">
+          {modo === 'entrar' ? '¿No tenés cuenta? ' : '¿Ya tenés cuenta? '}
+          <button onClick={cambiarModo} className="font-medium text-[#ff3b48] underline hover:text-[#ff6b74]">
+            {modo === 'entrar' ? 'Crea una' : 'Entrá'}
+          </button>
+        </p>
       </motion.div>
     </div>
   );
