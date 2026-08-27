@@ -123,7 +123,6 @@ export function Gallery() {
             pagination={{ clickable: true }}
             spaceBetween={16}
             slidesPerView={1}
-            lazy={{ loadPrevNext: true, loadPrevNextAmount: 1 }}
             className="gallery-swiper rounded-xl"
           >
             {fotos.map((foto) => (
