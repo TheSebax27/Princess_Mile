@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination } from 'swiper/modules';
@@ -11,9 +11,21 @@ import { SectionTitle } from '../components/ui/GlassCard';
 import { useGallery, type FotoGaleria } from '../hooks/useGallery';
 import { useAuth } from '../context/AuthContext';
 
-// Rotación fija por posición (no aleatoria) para que la pared de polaroids se
-// vea "desordenada" a propósito, pero sin saltar de lugar en cada render.
 const ROTACIONES = [-3, 2, -2.5, 3, -1.5, 1.5];
+
+function LazyImg({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onLoad={() => setLoaded(true)}
+      className={`${className ?? ''} transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+    />
+  );
+}
 
 export function Gallery() {
   const { fotos, apiAvailable, uploading, upload, remove } = useGallery();
@@ -21,7 +33,7 @@ export function Gallery() {
   const [seleccionada, setSeleccionada] = useState<FotoGaleria | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const handleFiles = async (files: FileList | null) => {
+  const handleFiles = useCallback(async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const lista = Array.from(files);
     for (const file of lista) {
@@ -34,9 +46,9 @@ export function Gallery() {
       }
     }
     if (inputRef.current) inputRef.current.value = '';
-  };
+  }, [upload]);
 
-  const handleDelete = async (foto: FotoGaleria) => {
+  const handleDelete = useCallback(async (foto: FotoGaleria) => {
     const ok = await remove(foto.id);
     if (ok) {
       toast.success('Foto eliminada');
@@ -44,7 +56,7 @@ export function Gallery() {
     } else {
       toast.error('No se pudo eliminar la foto');
     }
-  };
+  }, [remove, seleccionada]);
 
   return (
     <div>
@@ -111,15 +123,16 @@ export function Gallery() {
             pagination={{ clickable: true }}
             spaceBetween={16}
             slidesPerView={1}
+            lazy={{ loadPrevNext: true, loadPrevNextAmount: 1 }}
             className="gallery-swiper rounded-xl"
           >
             {fotos.map((foto) => (
               <SwiperSlide key={foto.id}>
                 <button
                   onClick={() => setSeleccionada(foto)}
-                  className="block aspect-[16/9] w-full overflow-hidden rounded-xl"
+                  className="block aspect-[16/9] w-full overflow-hidden rounded-xl bg-panel-2"
                 >
-                  <img src={foto.url} alt={foto.titulo} className="h-full w-full object-cover" />
+                  <LazyImg src={foto.url} alt={foto.titulo} className="h-full w-full object-cover" />
                 </button>
               </SwiperSlide>
             ))}
@@ -127,10 +140,6 @@ export function Gallery() {
         </motion.div>
       )}
 
-      {/* Pared de polaroids: cada foto vive en su propio marco, sin estirarla
-          ni recortarla mal (object-cover mantiene su proporción, solo recorta
-          el sobrante). La rotación y el "columns" les dan el look de pared
-          desordenada a propósito. */}
       <div className="columns-2 gap-x-6 gap-y-8 sm:columns-3">
         {fotos.map((foto, i) => {
           const rotacion = ROTACIONES[i % ROTACIONES.length];
@@ -147,19 +156,14 @@ export function Gallery() {
             >
               <button
                 onClick={() => setSeleccionada(foto)}
-                className="block w-full rounded-[3px] bg-[#fafaf7] p-2.5 pb-7 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.55)] transition-shadow duration-300 group-hover:shadow-[0_20px_35px_-10px_rgba(0,0,0,0.65)]"
+                className="block w-full rounded-[3px] bg-[#fafaf7] p-2.5 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.55)] transition-shadow duration-300 group-hover:shadow-[0_20px_35px_-10px_rgba(0,0,0,0.65)]"
               >
                 <span className="block aspect-[4/5] w-full overflow-hidden bg-panel-2">
-                  <motion.img
-                    layoutId={`foto-${foto.id}`}
+                  <LazyImg
                     src={foto.url}
                     alt={foto.titulo}
                     className="h-full w-full object-cover"
-                    loading="lazy"
                   />
-                </span>
-                <span className="mt-2.5 block truncate px-1 text-center font-display text-[13px] italic text-black/60">
-                  {foto.titulo || 'Sin título'}
                 </span>
               </button>
               {foto.puedeEliminar && puedeEditar && (
