@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Rol, Usuario } from '../types';
 
-/** Solo para el panel de administración: lista y cambia roles. La RLS del lado
- * de Supabase es la que de verdad impide que alguien sin rol "admin" edite roles. */
 export function useUsuarios(activo: boolean) {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [loading, setLoading] = useState(false);
@@ -16,20 +14,52 @@ export function useUsuarios(activo: boolean) {
     setLoading(false);
   }, [activo]);
 
-  useEffect(() => {
-    refresh();
+  useEffect(() => { refresh(); }, [refresh]);
+
+  const cambiarRol = useCallback(async (id: string, rol: Rol) => {
+    if (!supabase) return false;
+    const { error } = await supabase.from('usuarios').update({ rol }).eq('id', id);
+    if (error) return false;
+    await refresh();
+    return true;
   }, [refresh]);
 
-  const cambiarRol = useCallback(
-    async (id: string, rol: Rol) => {
-      if (!supabase) return false;
-      const { error } = await supabase.from('usuarios').update({ rol }).eq('id', id);
-      if (error) return false;
-      await refresh();
-      return true;
-    },
-    [refresh],
-  );
+  const crearUsuario = useCallback(async (email: string, password: string, nombre: string, rol: Rol) => {
+    if (!supabase) return { ok: false, error: 'Supabase no configurado' };
 
-  return { usuarios, loading, cambiarRol };
+    const { data: { session: adminSession } } = await supabase.auth.getSession();
+
+    const { data, error: authErr } = await supabase.auth.signUp({ email, password });
+    if (authErr) return { ok: false, error: authErr.message };
+    if (!data.user) return { ok: false, error: 'No se pudo crear el usuario' };
+
+    const authId = data.user.id;
+
+    if (adminSession && data.session) {
+      await supabase.auth.setSession({
+        access_token: adminSession.access_token,
+        refresh_token: adminSession.refresh_token,
+      });
+    }
+
+    const { error: dbErr } = await supabase.from('usuarios').insert({
+      auth_id: authId,
+      nombre,
+      rol,
+    });
+    if (dbErr) return { ok: false, error: dbErr.message };
+
+    await refresh();
+    return { ok: true, error: null };
+  }, [refresh]);
+
+  const eliminarUsuario = useCallback(async (id: string, authId: string) => {
+    if (!supabase) return false;
+    const { error } = await supabase.from('usuarios').delete().eq('id', id);
+    if (error) return false;
+    await refresh();
+    return true;
+  }, [refresh]);
+
+  return { usuarios, loading, cambiarRol, crearUsuario, eliminarUsuario };
 }

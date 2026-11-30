@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, type Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Mail, Image as ImageIcon, Music, ArrowRight, Heart, FileDown, Loader2 } from 'lucide-react';
@@ -12,6 +12,30 @@ import { SPOTIFY_PLAYLIST_URL } from '../lib/spotify';
 import { mensajesDemo, frasesDemo } from '../data/demoData';
 import type { Mensaje } from '../types';
 import perfilImg from '../assets/gallery/m2.jpeg';
+
+const FECHA_INICIO = new Date(2026, 4, 7); // 7 de mayo 2026
+
+function useContador() {
+  const [diff, setDiff] = useState({ dias: 0, horas: 0, minutos: 0, segundos: 0 });
+  useEffect(() => {
+    function calc() {
+      const now = Date.now();
+      const ms = now - FECHA_INICIO.getTime();
+      if (ms < 0) return;
+      const s = Math.floor(ms / 1000);
+      setDiff({
+        dias: Math.floor(s / 86400),
+        horas: Math.floor((s % 86400) / 3600),
+        minutos: Math.floor((s % 3600) / 60),
+        segundos: s % 60,
+      });
+    }
+    calc();
+    const id = setInterval(calc, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return diff;
+}
 
 const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -30,6 +54,7 @@ export function Home() {
   const resumen = useResumenMilena();
   const [exportando, setExportando] = useState(false);
 
+  const contador = useContador();
   const ultimoMensaje = mensajes[0];
   const ultimaFoto = fotos.find((f) => f.puedeEliminar) ?? fotos[0];
 
@@ -96,6 +121,32 @@ export function Home() {
               </span>
             </span>
           </button>
+        </div>
+      </motion.div>
+
+      {/* Contador de relación */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.15, ease: easeOut }}
+        className="glass mb-8 overflow-hidden rounded-2xl px-6 py-6 text-center"
+      >
+        <div className="mb-2 flex items-center justify-center gap-2 text-red-bright">
+          <Heart className="h-3.5 w-3.5" fill="currentColor" />
+          <span className="text-xs font-semibold uppercase tracking-[0.2em]">Juntos desde el 7 de mayo</span>
+        </div>
+        <div className="flex items-center justify-center gap-4 sm:gap-8">
+          {[
+            { valor: contador.dias, label: 'días' },
+            { valor: contador.horas, label: 'horas' },
+            { valor: contador.minutos, label: 'min' },
+            { valor: contador.segundos, label: 'seg' },
+          ].map(({ valor, label }) => (
+            <div key={label} className="flex flex-col items-center">
+              <span className="font-display text-3xl font-bold tabular-nums sm:text-4xl">{valor}</span>
+              <span className="text-[11px] text-text-muted">{label}</span>
+            </div>
+          ))}
         </div>
       </motion.div>
 

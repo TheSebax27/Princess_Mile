@@ -12,6 +12,9 @@ import { AboutHer } from './pages/AboutHer';
 import { Timeline } from './pages/Timeline';
 import { Planes } from './pages/Planes';
 import { Secret } from './pages/Secret';
+import { NuestroMundo } from './pages/NuestroMundo';
+import { LibroDeseos } from './pages/LibroDeseos';
+import { RecuerdaAElla } from './pages/RecuerdaAElla';
 import { Settings } from './pages/Settings';
 
 function Gate() {
@@ -32,6 +35,9 @@ function Gate() {
         <Route path="/fechas" element={<Timeline />} />
         <Route path="/planes" element={<Planes />} />
         <Route path="/secreto" element={<Secret />} />
+        <Route path="/nuestro-mundo" element={<NuestroMundo />} />
+        <Route path="/deseos" element={<LibroDeseos />} />
+        <Route path="/recuerda" element={<RecuerdaAElla />} />
         <Route path="/configuracion" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

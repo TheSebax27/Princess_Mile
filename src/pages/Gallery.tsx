@@ -1,10 +1,5 @@
 import { useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/navigation';
-import 'swiper/css/pagination';
 import { X, Plus, Trash2, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
@@ -107,35 +102,6 @@ export function Gallery() {
           className="glass rounded-2xl p-10 text-center text-sm text-text-muted"
         >
           Todavía no hay fotos aquí. Agrega la primera con el botón de arriba.
-        </motion.div>
-      )}
-
-      {fotos.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="glass mb-12 overflow-hidden rounded-2xl p-3 sm:p-4"
-        >
-          <Swiper
-            modules={[Navigation, Pagination]}
-            navigation
-            pagination={{ clickable: true }}
-            spaceBetween={16}
-            slidesPerView={1}
-            className="gallery-swiper rounded-xl"
-          >
-            {fotos.map((foto) => (
-              <SwiperSlide key={foto.id}>
-                <button
-                  onClick={() => setSeleccionada(foto)}
-                  className="block aspect-[16/9] w-full overflow-hidden rounded-xl bg-panel-2"
-                >
-                  <LazyImg src={foto.url} alt={foto.titulo} className="h-full w-full object-cover" />
-                </button>
-              </SwiperSlide>
-            ))}
-          </Swiper>
         </motion.div>
       )}
 

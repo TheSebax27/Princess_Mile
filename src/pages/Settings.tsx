@@ -1,4 +1,5 @@
-import { LogOut, Database, Info, ShieldCheck, Clock, Users } from 'lucide-react';
+import { useState } from 'react';
+import { LogOut, Database, Info, ShieldCheck, Clock, Users, UserPlus, Loader2, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SectionTitle, GlassCard } from '../components/ui/GlassCard';
 import { useAuth } from '../context/AuthContext';
@@ -15,7 +16,13 @@ const ROL_LABEL: Record<string, string> = {
 const ROLES: Rol[] = ['visualizador', 'editor', 'admin'];
 
 function GestionUsuarios() {
-  const { usuarios, loading, cambiarRol } = useUsuarios(true);
+  const { usuarios, loading, cambiarRol, crearUsuario, eliminarUsuario } = useUsuarios(true);
+  const [mostrarForm, setMostrarForm] = useState(false);
+  const [nuevoNombre, setNuevoNombre] = useState('');
+  const [nuevoEmail, setNuevoEmail] = useState('');
+  const [nuevoPassword, setNuevoPassword] = useState('');
+  const [nuevoRol, setNuevoRol] = useState<Rol>('visualizador');
+  const [creando, setCreando] = useState(false);
 
   const handleChange = async (id: string, rol: Rol) => {
     const ok = await cambiarRol(id, rol);
@@ -23,36 +30,104 @@ function GestionUsuarios() {
     else toast.error('No se pudo actualizar el rol');
   };
 
+  const handleCrear = async () => {
+    if (!nuevoNombre.trim() || !nuevoEmail.trim() || !nuevoPassword.trim()) {
+      toast.error('Completa todos los campos');
+      return;
+    }
+    if (nuevoPassword.length < 6) {
+      toast.error('La contraseña debe tener al menos 6 caracteres');
+      return;
+    }
+    setCreando(true);
+    const result = await crearUsuario(nuevoEmail.trim(), nuevoPassword, nuevoNombre.trim(), nuevoRol);
+    if (result.ok) {
+      toast.success('Usuario creado');
+      setNuevoNombre(''); setNuevoEmail(''); setNuevoPassword(''); setNuevoRol('visualizador');
+      setMostrarForm(false);
+    } else {
+      toast.error(result.error ?? 'No se pudo crear el usuario');
+    }
+    setCreando(false);
+  };
+
+  const handleEliminar = async (id: string, authId: string, nombre: string) => {
+    if (!confirm(`¿Eliminar a ${nombre}? Esta acción no se puede deshacer.`)) return;
+    const ok = await eliminarUsuario(id, authId);
+    if (ok) toast.success('Usuario eliminado');
+    else toast.error('No se pudo eliminar');
+  };
+
   return (
     <GlassCard className="p-5" hover={false}>
-      <div className="mb-3 flex items-center gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red/15">
-          <Users className="h-4 w-4 text-red-bright" />
+      <div className="mb-3 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red/15">
+            <Users className="h-4 w-4 text-red-bright" />
+          </div>
+          <div>
+            <p className="text-sm font-medium">Usuarios y roles</p>
+            <p className="text-xs text-text-muted">Administra las cuentas y sus permisos.</p>
+          </div>
         </div>
-        <div>
-          <p className="text-sm font-medium">Usuarios y roles</p>
-          <p className="text-xs text-text-muted">Solo vos ves esto. Cada quien crea su cuenta desde "Crear cuenta" en el login.</p>
-        </div>
+        <button onClick={() => setMostrarForm(!mostrarForm)}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-red-bright to-red-dark text-white shadow-lg shadow-red/30 transition-transform hover:scale-110 active:scale-95">
+          <UserPlus className="h-4 w-4" />
+        </button>
       </div>
 
+      {/* Formulario crear usuario */}
+      {mostrarForm && (
+        <div className="mb-4 space-y-2.5 rounded-xl border border-red/20 bg-panel/50 p-4">
+          <p className="text-xs font-medium text-red-bright">Nuevo usuario</p>
+          <input type="text" value={nuevoNombre} onChange={e => setNuevoNombre(e.target.value)}
+            placeholder="Nombre"
+            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none" />
+          <input type="email" value={nuevoEmail} onChange={e => setNuevoEmail(e.target.value)}
+            placeholder="Correo electrónico"
+            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none" />
+          <input type="password" value={nuevoPassword} onChange={e => setNuevoPassword(e.target.value)}
+            placeholder="Contraseña (mín. 6 caracteres)"
+            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none" />
+          <select value={nuevoRol} onChange={e => setNuevoRol(e.target.value as Rol)}
+            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white focus:border-red/60 focus:outline-none">
+            {ROLES.map(r => <option key={r} value={r}>{ROL_LABEL[r]}</option>)}
+          </select>
+          <div className="flex gap-2 pt-1">
+            <button onClick={handleCrear} disabled={creando}
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-dark to-red px-3 py-2 text-sm font-medium text-white shadow-lg shadow-red/20 transition-transform hover:-translate-y-0.5 disabled:opacity-60">
+              {creando && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Crear
+            </button>
+            <button onClick={() => setMostrarForm(false)}
+              className="rounded-lg border border-border px-3 py-2 text-sm text-text-muted hover:text-white transition-colors">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+
       {loading && <p className="text-xs text-text-muted">Cargando...</p>}
-      {!loading && usuarios.length === 0 && <p className="text-xs text-text-muted">Todavía no se registró nadie más.</p>}
+      {!loading && usuarios.length === 0 && <p className="text-xs text-text-muted">Todavía no se registró nadie.</p>}
 
       <div className="space-y-2">
         {usuarios.map((u) => (
-          <div key={u.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-panel/70 px-3.5 py-2.5">
+          <div key={u.id} className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-panel/70 px-3.5 py-2.5">
             <span className="truncate text-sm">{u.nombre}</span>
-            <select
-              value={u.rol}
-              onChange={(e) => handleChange(u.id, e.target.value as Rol)}
-              className="rounded-lg border border-border bg-panel-2 px-2 py-1.5 text-xs text-white focus:border-red/60 focus:outline-none"
-            >
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {ROL_LABEL[r]}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-2">
+              <select
+                value={u.rol}
+                onChange={(e) => handleChange(u.id, e.target.value as Rol)}
+                className="rounded-lg border border-border bg-panel-2 px-2 py-1.5 text-xs text-white focus:border-red/60 focus:outline-none"
+              >
+                {ROLES.map((r) => (
+                  <option key={r} value={r}>{ROL_LABEL[r]}</option>
+                ))}
+              </select>
+              <button onClick={() => handleEliminar(u.id, u.auth_id, u.nombre)}
+                className="text-text-muted opacity-0 transition-opacity group-hover:opacity-100 hover:text-red-bright">
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         ))}
       </div>

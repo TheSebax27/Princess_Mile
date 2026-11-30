@@ -75,6 +75,9 @@ Todas dentro de `AppLayout` (`src/components/layout/AppLayout.tsx` con `Header` 
 | `/fechas` | `Timeline.tsx` | tabla `timeline` |
 | `/planes` | `Planes.tsx` | API propia `/api/planes` (no Supabase) |
 | `/secreto` | `Secret.tsx` | tabla `secretos` (desbloqueo por fecha/código) |
+| `/nuestro-mundo` | `NuestroMundo.tsx` | tabla `nuestro_mundo` + bucket `mundo-fotos` |
+| `/deseos` | `LibroDeseos.tsx` | tabla `deseos` (checkbox cumplido) |
+| `/recuerda` | `RecuerdaAElla.tsx` | tabla `recuerda_a_ella` + bucket `recuerda-fotos` |
 | `/configuracion` | `Settings.tsx` | tabla `configuracion` |
 
 ## Subida de archivos: Supabase Storage (patrón actual)
@@ -90,6 +93,8 @@ archivo del bucket (best-effort, con `.catch(() => undefined)`).
 | Galería | `galeria` | `galeria-fotos` |
 | Planes | `planes` (⚠️ no está en `supabase/schema.sql`, ver nota abajo) | `planes-fotos` |
 | Audios | `audios` | `audios-files` |
+| Nuestro Mundo | `nuestro_mundo` | `mundo-fotos` |
+| Me Recuerda a Ella | `recuerda_a_ella` | `recuerda-fotos` |
 
 ### Servidor Node en `server/` — código legado, ya no se usa
 
@@ -179,6 +184,32 @@ Interfaces en español que reflejan 1:1 las tablas de Supabase: `Mensaje`,
 Repo local en `C:\SebastianProyectos\Mile\Princess_Mile`, rama `main`, con remoto
 `origin` configurado. Historial corto (proyecto reciente, ~5 commits al momento de
 este documento).
+
+## Nuevas secciones (nov 2026)
+
+### Nuestro Mundo (`/nuestro-mundo`)
+Lugares visitados juntos. Tabla `nuestro_mundo` + bucket `mundo-fotos`. Cada lugar
+tiene título, descripción, foto, fecha y ubicación. Hook `useNuestroMundo.ts`, página
+`NuestroMundo.tsx`. Admin/editor puede agregar y eliminar.
+
+### Libro de Deseos (`/deseos`)
+Lista de deseos con checkbox para marcar cumplidos. Tabla `deseos`. Hook `useDeseos.ts`,
+página `LibroDeseos.tsx`. Muestra pendientes arriba, cumplidos abajo (tachados).
+Admin/editor puede agregar, marcar cumplido/pendiente y eliminar.
+
+### Me Recuerda a Ella (`/recuerda`)
+Galería de imágenes con texto opcional de por qué le recuerda a ella. Tabla
+`recuerda_a_ella` + bucket `recuerda-fotos`. Hook `useRecuerdaAElla.ts`, página
+`RecuerdaAElla.tsx`. Solo admin/editor agrega (imagen obligatoria, texto opcional).
+Al hacer clic en una imagen, se muestra el texto superpuesto.
+
+### Contador de relación (Home)
+Widget en tiempo real en `Home.tsx` que cuenta días/horas/minutos/segundos desde el
+7 de mayo de 2026. Usa `setInterval(1000)` con cleanup.
+
+**SQL**: `supabase/agregar_nuevas_secciones.sql` crea las 3 tablas + 2 buckets con
+RLS pública para lectura y autenticada para escritura. Hay que correrlo una vez en el
+SQL Editor de Supabase.
 
 ## Fondo animado global (`AnimatedBackground`)
 

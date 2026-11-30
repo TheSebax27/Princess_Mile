@@ -91,6 +91,27 @@ export interface Configuracion {
   lema: string;
 }
 
+export interface LugarMundo {
+  id: string;
+  titulo: string;
+  descripcion: string | null;
+  foto_url: string | null;
+  fecha: string | null;
+  ubicacion: string | null;
+}
+
+export interface Deseo {
+  id: string;
+  texto: string;
+  cumplido: boolean;
+}
+
+export interface RecuerdaAElla {
+  id: string;
+  foto_url: string;
+  texto: string | null;
+}
+
 export type Rol = 'admin' | 'editor' | 'visualizador';
 
 export interface Usuario {
