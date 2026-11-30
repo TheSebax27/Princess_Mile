@@ -14,7 +14,7 @@ import { mensajesDemo, frasesDemo } from '../data/demoData';
 import type { Mensaje } from '../types';
 import perfilImg from '../assets/gallery/m2.jpeg';
 
-const FECHA_INICIO = new Date(2026, 4, 7); // 7 de mayo 2026
+const FECHA_INICIO = new Date(2026, 4, 14); // 14 de mayo 2026
 
 function useContador() {
   const [diff, setDiff] = useState({ dias: 0, horas: 0, minutos: 0, segundos: 0 });
@@ -175,7 +175,7 @@ export function Home() {
       >
         <div className="mb-2 flex items-center justify-center gap-2 text-red-bright">
           <Heart className="h-3.5 w-3.5" fill="currentColor" />
-          <span className="text-xs font-semibold uppercase tracking-[0.2em]">Juntos desde el 7 de mayo</span>
+          <span className="text-xs font-semibold uppercase tracking-[0.2em]">Juntos desde el 14 de mayo</span>
         </div>
         <div className="flex items-center justify-center gap-4 sm:gap-8">
           {[

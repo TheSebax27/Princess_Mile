@@ -20,6 +20,22 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- Retos predeterminados
+INSERT INTO public.retos (titulo, descripcion, orden) VALUES
+  ('Cocinar algo nuevo juntos', 'Elegir una receta que nunca hayan hecho y prepararla juntos.', 1),
+  ('Escribirse una carta a mano', 'Sentarse cada uno por su lado, escribir una carta de verdad y entregársela al otro.', 2),
+  ('Ver el amanecer juntos', 'Madrugar y ver salir el sol abrazados.', 3),
+  ('Noche de películas sin celular', 'Elegir 2 películas, hacer palomitas y cero pantallas extras.', 4),
+  ('Paseo sin destino', 'Salir a caminar sin rumbo fijo y ver a dónde los lleva.', 5),
+  ('Foto recreada', 'Buscar una foto vieja de los dos y recrearla lo más parecido posible.', 6),
+  ('Día de hacer lo que el otro quiera', 'Un día completo donde uno decide todo y el otro acepta todo.', 7),
+  ('Clase o taller juntos', 'Ir a un taller de cerámica, cocina, baile o lo que sea, pero juntos.', 8),
+  ('Escribir 5 cosas que aman del otro', 'Cada uno escribe 5 razones y las leen en voz alta.', 9),
+  ('Picnic sorpresa', 'Uno organiza un picnic sin que el otro sepa dónde ni cuándo.', 10),
+  ('Noche de juegos de mesa', 'Elegir juegos de mesa o cartas y competir sanamente.', 11),
+  ('Bailar una canción lenta en casa', 'Poner una canción romántica y bailar como si nadie viera.', 12)
+ON CONFLICT DO NOTHING;
+
 -- ============================================================
 -- Álbum de voces
 -- ============================================================
@@ -140,6 +156,22 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- Preguntas predeterminadas
+INSERT INTO public.comparador (pregunta, orden) VALUES
+  ('Pizza favorita', 1),
+  ('Canción que nos representa', 2),
+  ('Peor hábito del otro', 3),
+  ('Primera impresión del otro', 4),
+  ('Película que siempre repetimos', 5),
+  ('Comida favorita del otro', 6),
+  ('Miedo más tonto', 7),
+  ('Lugar soñado para viajar juntos', 8),
+  ('Qué es lo que más te gusta del otro', 9),
+  ('Color favorito del otro', 10),
+  ('Algo que el otro hace sin darse cuenta', 11),
+  ('Fecha más especial de los dos', 12)
+ON CONFLICT DO NOTHING;
+
 -- ============================================================
 -- Logros desbloqueados
 -- ============================================================
@@ -162,3 +194,25 @@ DO $$ BEGIN
     CREATE POLICY "escritura auth logros" ON public.logros FOR ALL USING (auth.role()='authenticated');
   END IF;
 END $$;
+
+-- Logros predeterminados (todos bloqueados, el admin desbloquea cuando se cumplen)
+INSERT INTO public.logros (titulo, descripcion, icono, orden) VALUES
+  ('Primer día juntos', 'El día que todo comenzó.', '❤️', 1),
+  ('100 días juntos', 'Un centenar de días de amor.', '💯', 2),
+  ('6 meses juntos', 'Medio año que se pasó volando.', '🌟', 3),
+  ('1 año juntos', '¡Un año completo de nosotros!', '🏆', 4),
+  ('Primer viaje juntos', 'La primera aventura lejos de casa.', '✈️', 5),
+  ('Primera pelea sobrevivida', 'Demostramos que somos más fuertes.', '💪', 6),
+  ('Primer baile juntos', 'Esa canción que nos unió más.', '🎵', 7),
+  ('Primer regalo sorpresa', 'Un detalle que no se esperaba.', '🎁', 8),
+  ('Cocinaron juntos', 'Primer plato hecho en equipo.', '🍕', 9),
+  ('Foto perfecta', 'Esa foto que guardamos para siempre.', '📸', 10),
+  ('Noche de películas épica', 'Maratón que valió cada segundo.', '🎬', 11),
+  ('Primer "te amo"', 'Tres palabras que lo cambiaron todo.', '💍', 12),
+  ('Adoptaron una mascota', 'Un nuevo miembro en la familia.', '🐾', 13),
+  ('Lloraron juntos', 'De risa o de emoción, pero juntos.', '🥺', 14),
+  ('Cumpleaños celebrado', 'Un cumpleaños que festejamos juntos.', '🎂', 15),
+  ('Hicieron un reto juntos', 'Completaron su primer desafío de pareja.', '⚡', 16),
+  ('Primer concierto juntos', 'Música en vivo, recuerdos de por vida.', '🎤', 17),
+  ('Vieron un amanecer juntos', 'Madrugar nunca valió tanto la pena.', '🌅', 18)
+ON CONFLICT DO NOTHING;
