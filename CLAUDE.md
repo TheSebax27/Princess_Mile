@@ -79,6 +79,12 @@ Todas dentro de `AppLayout` (`src/components/layout/AppLayout.tsx` con `Header` 
 | `/deseos` | `LibroDeseos.tsx` | tabla `deseos` (checkbox cumplido) |
 | `/recuerda` | `RecuerdaAElla.tsx` | tabla `recuerda_a_ella` + bucket `recuerda-fotos` |
 | `/companeros` | `Companeros.tsx` | tabla `companeros` + bucket `companeros-fotos` |
+| `/retos` | `Retos.tsx` | tabla `retos` (challenges de pareja) |
+| `/voces` | `AlbumVoces.tsx` | tabla `voces` + bucket `voces-audios` |
+| `/pelis` | `PeliculasSeries.tsx` | tabla `pelis` + bucket `pelis-posters` |
+| `/muro` | `MuroPostIts.tsx` | tabla `postits` (notas adhesivas) |
+| `/comparador` | `Comparador.tsx` | tabla `comparador` (Él vs Ella) |
+| `/logros` | `Logros.tsx` | tabla `logros` (achievements) |
 | `/configuracion` | `Settings.tsx` | tabla `configuracion` |
 
 ## Subida de archivos: Supabase Storage (patrón actual)
@@ -214,9 +220,56 @@ tiene nombre y foto circular. Layout: fotos alternando izquierda/derecha conecta
 por huellitas SVG y línea punteada vertical. Hook `useCompaneros.ts`, página
 `Companeros.tsx`. Admin/editor puede agregar y eliminar.
 
-**SQL**: `supabase/agregar_nuevas_secciones.sql` crea las 4 tablas + 3 buckets con
-RLS pública para lectura y autenticada para escritura. Hay que correrlo una vez en el
-SQL Editor de Supabase.
+### Retos de Pareja (`/retos`)
+Challenges para hacer juntos. Tabla `retos`. Hook `useRetos.ts`, página `Retos.tsx`.
+Cards con checkbox para marcar completado (guarda fecha). Pendientes arriba, completados
+abajo con fecha. Admin/editor crea, completa/deshace y elimina.
+
+### Álbum de Voces (`/voces`)
+Notas de voz personales. Tabla `voces` + bucket `voces-audios`. Hook `useVoces.ts`,
+página `AlbumVoces.tsx`. Cada voz tiene título y audio. Play/pause inline con Audio API.
+Admin/editor puede subir y eliminar.
+
+### Películas y Series (`/pelis`)
+Tracker de lo que han visto o quieren ver. Tabla `pelis` + bucket `pelis-posters`.
+Hook `usePelis.ts`, página `PeliculasSeries.tsx`. Separado en "Por ver" y "Ya vimos".
+Rating 1-5 estrellas para él y ella (campo depende del rol). Comentario por peli.
+Admin/editor puede agregar, marcar vista, calificar y eliminar.
+
+### Muro de Post-its (`/muro`)
+Notas adhesivas de colores en un tablero visual. Tabla `postits`. Hook `usePostIts.ts`,
+página `MuroPostIts.tsx`. Posición aleatoria, colores seleccionables, autor automático
+del usuario logueado. Admin/editor puede pegar notas y eliminar.
+
+### Comparador Él vs Ella (`/comparador`)
+Preguntas donde ambos responden por separado y luego se revelan las respuestas lado a
+lado. Tabla `comparador`. Hook `useComparador.ts`, página `Comparador.tsx`. Solo admin
+crea preguntas. Admin responde `respuesta_el`, no-admin responde `respuesta_ella`.
+Cuando ambos respondieron, el admin puede "revelar" y se muestran juntas. Solo admin
+elimina.
+
+### Logros Desbloqueados (`/logros`)
+Badges tipo videojuego para momentos importantes. Tabla `logros`. Hook `useLogros.ts`,
+página `Logros.tsx`. Cada logro tiene icono (emoji), título y descripción. Admin los
+crea bloqueados y los desbloquea cuando se cumplen (guarda fecha). Desbloqueados se
+muestran con animación, bloqueados en gris.
+
+**SQL v1**: `supabase/agregar_nuevas_secciones.sql` crea 4 tablas + 3 buckets.
+**SQL v2**: `supabase/agregar_secciones_v2.sql` crea 6 tablas + 2 buckets adicionales.
+Ambos con RLS pública para lectura y autenticada para escritura. Correr en SQL Editor.
+
+## Exportar resumen
+
+Dos formatos desde Home.tsx (botones en el hero):
+
+1. **PDF** (`src/lib/generarResumenPdf.ts`) — documento A4 multi-página con jsPDF:
+   portada, biografía, rasgos, curiosidades, gustos, playlist, razones, cierre.
+   Paleta oscura/roja del sitio. Emojis vía canvas→PNG por limitación de fuentes PDF.
+
+2. **Imagen** (`src/lib/generarResumenImagen.ts`) — PNG 1080×1920 (story) generado
+   con Canvas API: foto circular, nombre, apodo, frase, contador de relación, rasgos
+   (pills), top 3 razones, estrellas y glow de fondo. En móvil usa `navigator.share()`
+   nativo; en desktop descarga el archivo. No requiere dependencias externas.
 
 ## Fondo animado global (`AnimatedBackground`)
 

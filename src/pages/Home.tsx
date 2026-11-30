@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { motion, type Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Mail, Image as ImageIcon, Music, ArrowRight, Heart, FileDown, Loader2 } from 'lucide-react';
+import { Mail, Image as ImageIcon, Music, ArrowRight, Heart, FileDown, Loader2, Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { GlassCard } from '../components/ui/GlassCard';
 import { useSupabaseTable } from '../hooks/useSupabaseTable';
 import { useGallery } from '../hooks/useGallery';
 import { useResumenMilena } from '../hooks/useResumenMilena';
 import { generarResumenMilenaPdf } from '../lib/generarResumenPdf';
+import { generarResumenImagen } from '../lib/generarResumenImagen';
 import { SPOTIFY_PLAYLIST_URL } from '../lib/spotify';
 import { mensajesDemo, frasesDemo } from '../data/demoData';
 import type { Mensaje } from '../types';
@@ -53,6 +54,7 @@ export function Home() {
   const { fotos } = useGallery();
   const resumen = useResumenMilena();
   const [exportando, setExportando] = useState(false);
+  const [generandoImg, setGenerandoImg] = useState(false);
 
   const contador = useContador();
   const ultimoMensaje = mensajes[0];
@@ -76,6 +78,28 @@ export function Home() {
       toast.error(err instanceof Error ? err.message : 'No se pudo generar el PDF');
     } finally {
       setExportando(false);
+    }
+  };
+
+  const handleImagen = async () => {
+    setGenerandoImg(true);
+    try {
+      await generarResumenImagen({
+        info: resumen.info,
+        rasgos: resumen.rasgos,
+        curiosidades: resumen.curiosidades,
+        gustos: resumen.gustos,
+        razones: resumen.razones,
+        config: resumen.config,
+        fotoUrl: perfilImg,
+        playlistUrl: SPOTIFY_PLAYLIST_URL,
+        contadorFecha: FECHA_INICIO,
+      });
+      toast.success('Imagen lista');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo generar la imagen');
+    } finally {
+      setGenerandoImg(false);
     }
   };
 
@@ -105,22 +129,40 @@ export function Home() {
               Descubrir <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <button
-            onClick={handleExportar}
-            disabled={exportando || resumen.loading}
-            aria-label="Exportar información"
-            className="group relative hidden shrink-0 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-white/[0.03] px-8 py-7 text-center transition-all duration-300 hover:-translate-y-1 hover:border-red/50 hover:bg-red/10 disabled:opacity-60 disabled:hover:translate-y-0 sm:flex"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-red-bright to-red-dark text-white shadow-lg shadow-red/30 transition-transform duration-300 group-hover:scale-110">
-              {exportando ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileDown className="h-5 w-5" />}
-            </span>
-            <span>
-              <span className="block text-sm font-semibold">Exportar información</span>
-              <span className="mt-0.5 block text-xs text-text-muted">
-                {exportando ? 'Generando PDF...' : 'Descarga su resumen en PDF'}
+          <div className="hidden shrink-0 gap-3 sm:flex">
+            <button
+              onClick={handleExportar}
+              disabled={exportando || resumen.loading}
+              aria-label="Exportar PDF"
+              className="group relative flex shrink-0 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-white/[0.03] px-6 py-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-red/50 hover:bg-red/10 disabled:opacity-60 disabled:hover:translate-y-0"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-red-bright to-red-dark text-white shadow-lg shadow-red/30 transition-transform duration-300 group-hover:scale-110">
+                {exportando ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileDown className="h-5 w-5" />}
               </span>
-            </span>
-          </button>
+              <span>
+                <span className="block text-xs font-semibold">PDF</span>
+                <span className="mt-0.5 block text-[10px] text-text-muted">
+                  {exportando ? 'Generando...' : 'Resumen completo'}
+                </span>
+              </span>
+            </button>
+            <button
+              onClick={handleImagen}
+              disabled={generandoImg || resumen.loading}
+              aria-label="Generar imagen para compartir"
+              className="group relative flex shrink-0 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-white/[0.03] px-6 py-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-red/50 hover:bg-red/10 disabled:opacity-60 disabled:hover:translate-y-0"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-red-bright to-red-dark text-white shadow-lg shadow-red/30 transition-transform duration-300 group-hover:scale-110">
+                {generandoImg ? <Loader2 className="h-5 w-5 animate-spin" /> : <Share2 className="h-5 w-5" />}
+              </span>
+              <span>
+                <span className="block text-xs font-semibold">Imagen</span>
+                <span className="mt-0.5 block text-[10px] text-text-muted">
+                  {generandoImg ? 'Generando...' : 'Compartir resumen'}
+                </span>
+              </span>
+            </button>
+          </div>
         </div>
       </motion.div>
 

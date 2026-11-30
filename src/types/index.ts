@@ -118,6 +118,59 @@ export interface Companero {
   foto_url: string;
 }
 
+export interface Reto {
+  id: string;
+  titulo: string;
+  descripcion: string;
+  completado: boolean;
+  fecha_completado: string | null;
+}
+
+export interface Voz {
+  id: string;
+  titulo: string;
+  audio_url: string;
+  duracion: number;
+  created_at: string;
+}
+
+export interface Peli {
+  id: string;
+  titulo: string;
+  tipo: 'pelicula' | 'serie';
+  poster_url: string | null;
+  rating_el: number | null;
+  rating_ella: number | null;
+  comentario: string;
+  vista: boolean;
+}
+
+export interface PostIt {
+  id: string;
+  texto: string;
+  color: string;
+  pos_x: number;
+  pos_y: number;
+  autor: string;
+}
+
+export interface Comparacion {
+  id: string;
+  pregunta: string;
+  respuesta_el: string;
+  respuesta_ella: string;
+  revelado: boolean;
+}
+
+export interface Logro {
+  id: string;
+  titulo: string;
+  descripcion: string;
+  icono: string;
+  desbloqueado: boolean;
+  fecha_desbloqueo: string | null;
+}
+
 export type Rol = 'admin' | 'editor' | 'visualizador';
 
 export interface Usuario {

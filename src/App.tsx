@@ -16,6 +16,12 @@ import { NuestroMundo } from './pages/NuestroMundo';
 import { LibroDeseos } from './pages/LibroDeseos';
 import { RecuerdaAElla } from './pages/RecuerdaAElla';
 import { Companeros } from './pages/Companeros';
+import { Retos } from './pages/Retos';
+import { AlbumVoces } from './pages/AlbumVoces';
+import { PeliculasSeries } from './pages/PeliculasSeries';
+import { MuroPostIts } from './pages/MuroPostIts';
+import { Comparador } from './pages/Comparador';
+import { Logros } from './pages/Logros';
 import { Settings } from './pages/Settings';
 
 function Gate() {
@@ -40,6 +46,12 @@ function Gate() {
         <Route path="/deseos" element={<LibroDeseos />} />
         <Route path="/recuerda" element={<RecuerdaAElla />} />
         <Route path="/companeros" element={<Companeros />} />
+        <Route path="/retos" element={<Retos />} />
+        <Route path="/voces" element={<AlbumVoces />} />
+        <Route path="/pelis" element={<PeliculasSeries />} />
+        <Route path="/muro" element={<MuroPostIts />} />
+        <Route path="/comparador" element={<Comparador />} />
+        <Route path="/logros" element={<Logros />} />
         <Route path="/configuracion" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

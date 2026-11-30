@@ -15,6 +15,12 @@ import {
   PawPrint,
   Settings,
   Heart,
+  Swords,
+  Mic,
+  Film,
+  StickyNote,
+  Users,
+  Trophy,
 } from 'lucide-react';
 import clsx from 'clsx';
 import type { LucideIcon } from 'lucide-react';
@@ -32,6 +38,9 @@ const sections: (NavItem | NavGroup)[] = [
       { to: '/fechas', label: 'Fechas', icon: CalendarHeart },
       { to: '/planes', label: 'Planes', icon: MapPin },
       { to: '/companeros', label: 'Compañeros', icon: PawPrint },
+      { to: '/retos', label: 'Retos de Pareja', icon: Swords },
+      { to: '/comparador', label: 'Él vs Ella', icon: Users },
+      { to: '/logros', label: 'Logros', icon: Trophy },
     ],
   },
   {
@@ -44,10 +53,18 @@ const sections: (NavItem | NavGroup)[] = [
     ],
   },
   {
-    label: 'Música',
+    label: 'Música y Voces',
     items: [
       { to: '/playlist', label: 'Playlist', icon: Music },
       { to: '/audios', label: 'Audios', icon: Headphones },
+      { to: '/voces', label: 'Álbum de Voces', icon: Mic },
+    ],
+  },
+  {
+    label: 'Diversión',
+    items: [
+      { to: '/pelis', label: 'Pelis y Series', icon: Film },
+      { to: '/muro', label: 'Muro de Post-its', icon: StickyNote },
     ],
   },
   { to: '/secreto', label: 'Secreto', icon: Lock },
