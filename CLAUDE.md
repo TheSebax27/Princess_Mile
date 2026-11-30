@@ -8,7 +8,7 @@ secreto desbloqueable por fecha.
 ## Stack
 
 - React 19 + TypeScript + Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`)
-- React Router 7 (`BrowserRouter`), `react-hot-toast`, `framer-motion`, `swiper`, `lucide-react`
+- React Router 7 (`BrowserRouter`), `react-hot-toast`, `framer-motion`, `lucide-react`
 - Supabase (`@supabase/supabase-js`) como backend de datos (Postgres + RLS)
 - Lint: `oxlint` (no ESLint)
 - Node "server" propio (sin framework) para servir producción + subir fotos
@@ -78,6 +78,7 @@ Todas dentro de `AppLayout` (`src/components/layout/AppLayout.tsx` con `Header` 
 | `/nuestro-mundo` | `NuestroMundo.tsx` | tabla `nuestro_mundo` + bucket `mundo-fotos` |
 | `/deseos` | `LibroDeseos.tsx` | tabla `deseos` (checkbox cumplido) |
 | `/recuerda` | `RecuerdaAElla.tsx` | tabla `recuerda_a_ella` + bucket `recuerda-fotos` |
+| `/companeros` | `Companeros.tsx` | tabla `companeros` + bucket `companeros-fotos` |
 | `/configuracion` | `Settings.tsx` | tabla `configuracion` |
 
 ## Subida de archivos: Supabase Storage (patrón actual)
@@ -207,7 +208,13 @@ Al hacer clic en una imagen, se muestra el texto superpuesto.
 Widget en tiempo real en `Home.tsx` que cuenta días/horas/minutos/segundos desde el
 7 de mayo de 2026. Usa `setInterval(1000)` con cleanup.
 
-**SQL**: `supabase/agregar_nuevas_secciones.sql` crea las 3 tablas + 2 buckets con
+### Compañeros (`/companeros`)
+Mascotas de la pareja. Tabla `companeros` + bucket `companeros-fotos`. Cada mascota
+tiene nombre y foto circular. Layout: fotos alternando izquierda/derecha conectadas
+por huellitas SVG y línea punteada vertical. Hook `useCompaneros.ts`, página
+`Companeros.tsx`. Admin/editor puede agregar y eliminar.
+
+**SQL**: `supabase/agregar_nuevas_secciones.sql` crea las 4 tablas + 3 buckets con
 RLS pública para lectura y autenticada para escritura. Hay que correrlo una vez en el
 SQL Editor de Supabase.
 

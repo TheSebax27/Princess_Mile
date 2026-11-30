@@ -112,6 +112,12 @@ export interface RecuerdaAElla {
   texto: string | null;
 }
 
+export interface Companero {
+  id: string;
+  nombre: string;
+  foto_url: string;
+}
+
 export type Rol = 'admin' | 'editor' | 'visualizador';
 
 export interface Usuario {

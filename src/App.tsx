@@ -15,6 +15,7 @@ import { Secret } from './pages/Secret';
 import { NuestroMundo } from './pages/NuestroMundo';
 import { LibroDeseos } from './pages/LibroDeseos';
 import { RecuerdaAElla } from './pages/RecuerdaAElla';
+import { Companeros } from './pages/Companeros';
 import { Settings } from './pages/Settings';
 
 function Gate() {
@@ -38,6 +39,7 @@ function Gate() {
         <Route path="/nuestro-mundo" element={<NuestroMundo />} />
         <Route path="/deseos" element={<LibroDeseos />} />
         <Route path="/recuerda" element={<RecuerdaAElla />} />
+        <Route path="/companeros" element={<Companeros />} />
         <Route path="/configuracion" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

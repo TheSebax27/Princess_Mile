@@ -53,7 +53,7 @@ export function useUsuarios(activo: boolean) {
     return { ok: true, error: null };
   }, [refresh]);
 
-  const eliminarUsuario = useCallback(async (id: string, authId: string) => {
+  const eliminarUsuario = useCallback(async (id: string, _authId: string) => {
     if (!supabase) return false;
     const { error } = await supabase.from('usuarios').delete().eq('id', id);
     if (error) return false;

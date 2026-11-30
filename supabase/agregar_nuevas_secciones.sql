@@ -70,3 +70,26 @@ on conflict (id) do nothing;
 create policy "lectura publica recuerda-fotos" on storage.objects for select using (bucket_id = 'recuerda-fotos');
 create policy "subida autenticada recuerda-fotos" on storage.objects for insert with check (bucket_id = 'recuerda-fotos' and auth.role() = 'authenticated');
 create policy "borrado autenticado recuerda-fotos" on storage.objects for delete using (bucket_id = 'recuerda-fotos' and auth.role() = 'authenticated');
+
+-- ==================== Compañeros (mascotas) ====================
+
+create table if not exists companeros (
+  id uuid primary key default gen_random_uuid(),
+  nombre text not null,
+  foto_url text not null,
+  orden int default 0,
+  created_at timestamptz default now()
+);
+
+alter table companeros enable row level security;
+create policy "lectura publica companeros" on companeros for select using (true);
+create policy "escritura autenticada companeros" on companeros for insert with check (auth.role() = 'authenticated');
+create policy "edicion autenticada companeros" on companeros for update using (auth.role() = 'authenticated');
+create policy "borrado autenticado companeros" on companeros for delete using (auth.role() = 'authenticated');
+
+insert into storage.buckets (id, name, public) values ('companeros-fotos', 'companeros-fotos', true)
+on conflict (id) do nothing;
+
+create policy "lectura publica companeros-fotos" on storage.objects for select using (bucket_id = 'companeros-fotos');
+create policy "subida autenticada companeros-fotos" on storage.objects for insert with check (bucket_id = 'companeros-fotos' and auth.role() = 'authenticated');
+create policy "borrado autenticado companeros-fotos" on storage.objects for delete using (bucket_id = 'companeros-fotos' and auth.role() = 'authenticated');

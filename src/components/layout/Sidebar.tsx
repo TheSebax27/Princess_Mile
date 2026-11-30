@@ -12,6 +12,7 @@ import {
   Globe,
   BookHeart,
   Sparkles,
+  PawPrint,
   Settings,
   Heart,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ const sections: (NavItem | NavGroup)[] = [
       { to: '/deseos', label: 'Libro de Deseos', icon: BookHeart },
       { to: '/fechas', label: 'Fechas', icon: CalendarHeart },
       { to: '/planes', label: 'Planes', icon: MapPin },
+      { to: '/companeros', label: 'Compañeros', icon: PawPrint },
     ],
   },
   {
