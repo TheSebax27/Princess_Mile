@@ -10,7 +10,7 @@ const EMOJI_OPTIONS = ['🏆', '🎉', '❤️', '✈️', '🎵', '🍕', '💪
 
 export function Logros() {
   const { logros, apiAvailable, loading, add, unlock, remove } = useLogros();
-  const { puedeEditar, esAdmin } = useAuth();
+  const { esAdmin } = useAuth();
   const [modal, setModal] = useState(false);
   const [titulo, setTitulo] = useState('');
   const [descripcion, setDescripcion] = useState('');

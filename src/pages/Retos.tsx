@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Trash2, Check, X, Trophy, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Check, X, Trophy } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useRetos } from '../hooks/useRetos';
