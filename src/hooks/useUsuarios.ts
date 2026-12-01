@@ -36,6 +36,7 @@ export function useUsuarios(activo: boolean) {
       const { data, error: authErr } = await supabase.auth.signUp({ email, password });
       if (authErr) return { ok: false, error: authErr.message };
       if (!data.user) return { ok: false, error: 'No se pudo crear el usuario' };
+      if (data.user.identities?.length === 0) return { ok: false, error: 'Ese correo ya está registrado' };
 
       const authId = data.user.id;
 
@@ -45,6 +46,8 @@ export function useUsuarios(activo: boolean) {
           refresh_token: adminSession.refresh_token,
         });
       }
+
+      await supabase.rpc('admin_confirm_user', { user_id: authId });
 
       const { error: dbErr } = await supabase.from('usuarios').insert({
         auth_id: authId,
