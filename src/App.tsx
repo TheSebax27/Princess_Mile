@@ -41,33 +41,31 @@ function Gate() {
   if (!isUnlocked) return <Login />;
 
   return (
-    <Suspense fallback={<PageLoader />}>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/mensajes" element={<Messages />} />
-          <Route path="/galeria" element={<Gallery />} />
-          <Route path="/playlist" element={<Playlist />} />
-          <Route path="/audios" element={<Audios />} />
-          <Route path="/quien-es" element={<AboutHer />} />
-          <Route path="/fechas" element={<Timeline />} />
-          <Route path="/planes" element={<Planes />} />
-          <Route path="/secreto" element={<Secret />} />
-          <Route path="/nuestro-mundo" element={<NuestroMundo />} />
-          <Route path="/deseos" element={<LibroDeseos />} />
-          <Route path="/recuerda" element={<RecuerdaAElla />} />
-          <Route path="/companeros" element={<Companeros />} />
-          <Route path="/retos" element={<Retos />} />
-          <Route path="/voces" element={<AlbumVoces />} />
-          <Route path="/pelis" element={<PeliculasSeries />} />
-          <Route path="/muro" element={<MuroPostIts />} />
-          <Route path="/comparador" element={<Comparador />} />
-          <Route path="/logros" element={<Logros />} />
-          <Route path="/configuracion" element={<Settings />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </Suspense>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/mensajes" element={<Suspense fallback={<PageLoader />}><Messages /></Suspense>} />
+        <Route path="/galeria" element={<Suspense fallback={<PageLoader />}><Gallery /></Suspense>} />
+        <Route path="/playlist" element={<Suspense fallback={<PageLoader />}><Playlist /></Suspense>} />
+        <Route path="/audios" element={<Suspense fallback={<PageLoader />}><Audios /></Suspense>} />
+        <Route path="/quien-es" element={<Suspense fallback={<PageLoader />}><AboutHer /></Suspense>} />
+        <Route path="/fechas" element={<Suspense fallback={<PageLoader />}><Timeline /></Suspense>} />
+        <Route path="/planes" element={<Suspense fallback={<PageLoader />}><Planes /></Suspense>} />
+        <Route path="/secreto" element={<Suspense fallback={<PageLoader />}><Secret /></Suspense>} />
+        <Route path="/nuestro-mundo" element={<Suspense fallback={<PageLoader />}><NuestroMundo /></Suspense>} />
+        <Route path="/deseos" element={<Suspense fallback={<PageLoader />}><LibroDeseos /></Suspense>} />
+        <Route path="/recuerda" element={<Suspense fallback={<PageLoader />}><RecuerdaAElla /></Suspense>} />
+        <Route path="/companeros" element={<Suspense fallback={<PageLoader />}><Companeros /></Suspense>} />
+        <Route path="/retos" element={<Suspense fallback={<PageLoader />}><Retos /></Suspense>} />
+        <Route path="/voces" element={<Suspense fallback={<PageLoader />}><AlbumVoces /></Suspense>} />
+        <Route path="/pelis" element={<Suspense fallback={<PageLoader />}><PeliculasSeries /></Suspense>} />
+        <Route path="/muro" element={<Suspense fallback={<PageLoader />}><MuroPostIts /></Suspense>} />
+        <Route path="/comparador" element={<Suspense fallback={<PageLoader />}><Comparador /></Suspense>} />
+        <Route path="/logros" element={<Suspense fallback={<PageLoader />}><Logros /></Suspense>} />
+        <Route path="/configuracion" element={<Suspense fallback={<PageLoader />}><Settings /></Suspense>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }
 

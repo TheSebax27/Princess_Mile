@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
 import type { Rol, Usuario } from '../types';
 
 export function useUsuarios(activo: boolean) {
+  const { pauseAuthListener, resumeAuthListener } = useAuth();
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -29,29 +31,34 @@ export function useUsuarios(activo: boolean) {
 
     const { data: { session: adminSession } } = await supabase.auth.getSession();
 
-    const { data, error: authErr } = await supabase.auth.signUp({ email, password });
-    if (authErr) return { ok: false, error: authErr.message };
-    if (!data.user) return { ok: false, error: 'No se pudo crear el usuario' };
+    pauseAuthListener();
+    try {
+      const { data, error: authErr } = await supabase.auth.signUp({ email, password });
+      if (authErr) return { ok: false, error: authErr.message };
+      if (!data.user) return { ok: false, error: 'No se pudo crear el usuario' };
 
-    const authId = data.user.id;
+      const authId = data.user.id;
 
-    if (adminSession && data.session) {
-      await supabase.auth.setSession({
-        access_token: adminSession.access_token,
-        refresh_token: adminSession.refresh_token,
+      if (adminSession && data.session) {
+        await supabase.auth.setSession({
+          access_token: adminSession.access_token,
+          refresh_token: adminSession.refresh_token,
+        });
+      }
+
+      const { error: dbErr } = await supabase.from('usuarios').insert({
+        auth_id: authId,
+        nombre,
+        rol,
       });
+      if (dbErr) return { ok: false, error: dbErr.message };
+
+      await refresh();
+      return { ok: true, error: null };
+    } finally {
+      resumeAuthListener();
     }
-
-    const { error: dbErr } = await supabase.from('usuarios').insert({
-      auth_id: authId,
-      nombre,
-      rol,
-    });
-    if (dbErr) return { ok: false, error: dbErr.message };
-
-    await refresh();
-    return { ok: true, error: null };
-  }, [refresh]);
+  }, [refresh, pauseAuthListener, resumeAuthListener]);
 
   const eliminarUsuario = useCallback(async (id: string, _authId: string) => {
     if (!supabase) return false;

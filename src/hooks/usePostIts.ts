@@ -21,9 +21,9 @@ export function usePostIts() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  const add = useCallback(async (texto: string, autor: string) => {
+  const add = useCallback(async (texto: string, autor: string, color?: string) => {
     if (!supabase) return false;
-    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    if (!color) color = COLORS[Math.floor(Math.random() * COLORS.length)];
     const pos_x = Math.random() * 70;
     const pos_y = Math.random() * 60;
     const { error } = await supabase.from('postits').insert({ texto, color, pos_x, pos_y, autor });

@@ -122,13 +122,33 @@ export function Home() {
             <h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">
               {frasesDemo[0].texto}
             </h1>
-            <Link
-              to="/galeria"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-red-dark to-red px-6 py-3 text-sm font-semibold shadow-lg shadow-red/20 transition-transform hover:-translate-y-0.5"
-            >
-              Descubrir <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                to="/galeria"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-red-dark to-red px-6 py-3 text-sm font-semibold shadow-lg shadow-red/20 transition-transform hover:-translate-y-0.5"
+              >
+                Descubrir <ArrowRight className="h-4 w-4" />
+              </Link>
+              {/* Mobile export buttons */}
+              <button
+                onClick={handleExportar}
+                disabled={exportando || resumen.loading}
+                aria-label="Exportar PDF"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.08] text-text-muted transition-colors hover:bg-red/20 hover:text-white disabled:opacity-50 sm:hidden"
+              >
+                {exportando ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
+              </button>
+              <button
+                onClick={handleImagen}
+                disabled={generandoImg || resumen.loading}
+                aria-label="Generar imagen"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.08] text-text-muted transition-colors hover:bg-red/20 hover:text-white disabled:opacity-50 sm:hidden"
+              >
+                {generandoImg ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
+          {/* Desktop export buttons */}
           <div className="hidden shrink-0 gap-3 sm:flex">
             <button
               onClick={handleExportar}

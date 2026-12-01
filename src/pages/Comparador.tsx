@@ -51,7 +51,7 @@ export function Comparador() {
             </div>
 
             {item.revelado ? (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                 <div className="rounded-xl bg-blue-500/10 p-4 text-center">
                   <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-blue-400">Él</p>
                   <p className="text-sm">{item.respuesta_el || <span className="italic text-text-muted">Sin respuesta</span>}</p>
@@ -62,13 +62,13 @@ export function Comparador() {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                 {/* Él */}
                 <div className="rounded-xl bg-blue-500/10 p-4">
                   <p className="mb-2 text-center text-[10px] font-semibold uppercase tracking-wider text-blue-400">Él</p>
                   {item.respuesta_el ? (
                     <p className="text-center text-sm text-text-muted">✓ Respondido</p>
-                  ) : esAdmin ? (
+                  ) : puedeEditar ? (
                     <input type="text" placeholder="Tu respuesta..."
                       onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) { answer(item.id, 'respuesta_el', (e.target as HTMLInputElement).value.trim()); (e.target as HTMLInputElement).value = ''; } }}
                       className="w-full rounded-lg border border-border bg-panel/70 px-3 py-2 text-center text-sm text-white placeholder:text-text-muted focus:border-blue-500/60 focus:outline-none" />
@@ -81,7 +81,7 @@ export function Comparador() {
                   <p className="mb-2 text-center text-[10px] font-semibold uppercase tracking-wider text-pink-400">Ella</p>
                   {item.respuesta_ella ? (
                     <p className="text-center text-sm text-text-muted">✓ Respondido</p>
-                  ) : !esAdmin ? (
+                  ) : puedeEditar ? (
                     <input type="text" placeholder="Tu respuesta..."
                       onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) { answer(item.id, 'respuesta_ella', (e.target as HTMLInputElement).value.trim()); (e.target as HTMLInputElement).value = ''; } }}
                       className="w-full rounded-lg border border-border bg-panel/70 px-3 py-2 text-center text-sm text-white placeholder:text-text-muted focus:border-pink-500/60 focus:outline-none" />

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import type { Rol, Usuario } from '../types';
@@ -23,6 +23,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<AuthResult>;
   signup: (email: string, password: string, nombre: string) => Promise<AuthResult>;
   logout: () => Promise<void>;
+  pauseAuthListener: () => void;
+  resumeAuthListener: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -38,6 +40,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [duracionSesion, setDuracionSesionState] = useState<DuracionSesion>(
     () => (localStorage.getItem(KEY_DURACION) as DuracionSesion) || 'siempre',
   );
+  const authPausedRef = useRef(false);
+  const pauseAuthListener = () => { authPausedRef.current = true; };
+  const resumeAuthListener = () => { authPausedRef.current = false; };
 
   const cargarUsuario = async (authId: string) => {
     if (!supabase) return;
@@ -98,6 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+      if (authPausedRef.current) return;
       setSession(s);
       if (s) cargarUsuario(s.user.id);
       else setUsuario(null);
@@ -137,6 +143,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         signup,
         logout,
+        pauseAuthListener,
+        resumeAuthListener,
       }}
     >
       {children}
