@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string): Promise<AuthResult> => {
     if (!supabase) return { ok: false, error: 'Supabase no está configurado' };
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) return { ok: false, error: error.message };
     localStorage.setItem(KEY_LOGIN_AT, String(Date.now()));
     return { ok: true };
@@ -75,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signup = async (email: string, password: string, nombre: string): Promise<AuthResult> => {
     if (!supabase) return { ok: false, error: 'Supabase no está configurado' };
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
     if (error) return { ok: false, error: error.message };
     if (!data.user) return { ok: false, error: 'No se pudo crear la cuenta' };
 
@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     // Siempre "visualizador": nadie puede auto-asignarse admin/editor desde acá
-    await supabase.from('usuarios').insert({ auth_id: data.user.id, nombre, rol: 'visualizador' });
+    await supabase.from('usuarios').insert({ auth_id: data.user.id, nombre: nombre.trim(), rol: 'visualizador' });
     await cargarUsuario(data.user.id);
     localStorage.setItem(KEY_LOGIN_AT, String(Date.now()));
     return { ok: true };

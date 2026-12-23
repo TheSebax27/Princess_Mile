@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { LogOut, Database, Info, ShieldCheck, Clock, Users, UserPlus, Loader2, Trash2 } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { LogOut, Database, Info, ShieldCheck, Clock, Users, UserPlus, Loader2, Trash2, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SectionTitle, GlassCard } from '../components/ui/GlassCard';
 import { useAuth } from '../context/AuthContext';
@@ -26,6 +26,7 @@ function GestionUsuarios() {
   const [nuevoPassword, setNuevoPassword] = useState('');
   const [nuevoRol, setNuevoRol] = useState<Rol>('visualizador');
   const [creando, setCreando] = useState(false);
+  const [mostrarPassword, setMostrarPassword] = useState(false);
 
   const handleChange = async (id: string, rol: Rol) => {
     const ok = await cambiarRol(id, rol);
@@ -33,7 +34,13 @@ function GestionUsuarios() {
     else toast.error('No se pudo actualizar el rol');
   };
 
-  const handleCrear = async () => {
+  const resetForm = () => {
+    setNuevoNombre(''); setNuevoEmail(''); setNuevoPassword(''); setNuevoRol('visualizador');
+    setMostrarPassword(false);
+  };
+
+  const handleCrear = async (e: FormEvent) => {
+    e.preventDefault();
     if (!nuevoNombre.trim() || !nuevoEmail.trim() || !nuevoPassword.trim()) {
       toast.error('Completa todos los campos');
       return;
@@ -46,7 +53,7 @@ function GestionUsuarios() {
     const result = await crearUsuario(nuevoEmail.trim(), nuevoPassword, nuevoNombre.trim(), nuevoRol);
     if (result.ok) {
       toast.success('Usuario creado');
-      setNuevoNombre(''); setNuevoEmail(''); setNuevoPassword(''); setNuevoRol('visualizador');
+      resetForm();
       setMostrarForm(false);
     } else {
       const msg = typeof result.error === 'string' && result.error ? result.error : 'No se pudo crear el usuario';
@@ -87,32 +94,39 @@ function GestionUsuarios() {
 
       {/* Formulario crear usuario */}
       {mostrarForm && (
-        <div className="mb-4 space-y-2.5 rounded-xl border border-red/20 bg-panel/50 p-4">
+        <form onSubmit={handleCrear} className="mb-4 space-y-2.5 rounded-xl border border-red/20 bg-panel/50 p-4">
           <p className="text-xs font-medium text-red-bright">Nuevo usuario</p>
           <input type="text" value={nuevoNombre} onChange={e => setNuevoNombre(e.target.value)}
-            placeholder="Nombre"
-            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none" />
+            placeholder="Nombre" autoComplete="name" disabled={creando}
+            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none disabled:opacity-60" />
           <input type="email" value={nuevoEmail} onChange={e => setNuevoEmail(e.target.value)}
-            placeholder="Correo electrónico"
-            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none" />
-          <input type="password" value={nuevoPassword} onChange={e => setNuevoPassword(e.target.value)}
-            placeholder="Contraseña (mín. 6 caracteres)"
-            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none" />
-          <select value={nuevoRol} onChange={e => setNuevoRol(e.target.value as Rol)}
-            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white focus:border-red/60 focus:outline-none">
+            placeholder="Correo electrónico" autoComplete="email" disabled={creando}
+            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none disabled:opacity-60" />
+          <div className="relative">
+            <input type={mostrarPassword ? 'text' : 'password'} value={nuevoPassword}
+              onChange={e => setNuevoPassword(e.target.value)}
+              placeholder="Contraseña (mín. 6 caracteres)" autoComplete="new-password" disabled={creando}
+              className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 pr-9 text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none disabled:opacity-60" />
+            <button type="button" onClick={() => setMostrarPassword(!mostrarPassword)} tabIndex={-1}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-white">
+              {mostrarPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          <select value={nuevoRol} onChange={e => setNuevoRol(e.target.value as Rol)} disabled={creando}
+            className="w-full rounded-lg border border-border bg-panel-2 px-3 py-2 text-sm text-white focus:border-red/60 focus:outline-none disabled:opacity-60">
             {ROLES.map(r => <option key={r} value={r}>{ROL_LABEL[r]}</option>)}
           </select>
           <div className="flex gap-2 pt-1">
-            <button onClick={handleCrear} disabled={creando}
+            <button type="submit" disabled={creando}
               className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-dark to-red px-3 py-2 text-sm font-medium text-white shadow-lg shadow-red/20 transition-transform hover:-translate-y-0.5 disabled:opacity-60">
               {creando && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Crear
             </button>
-            <button onClick={() => setMostrarForm(false)}
-              className="rounded-lg border border-border px-3 py-2 text-sm text-text-muted hover:text-white transition-colors">
+            <button type="button" onClick={() => { setMostrarForm(false); resetForm(); }} disabled={creando}
+              className="rounded-lg border border-border px-3 py-2 text-sm text-text-muted hover:text-white transition-colors disabled:opacity-60">
               Cancelar
             </button>
           </div>
-        </div>
+        </form>
       )}
 
       {loading && <p className="text-xs text-text-muted">Cargando...</p>}

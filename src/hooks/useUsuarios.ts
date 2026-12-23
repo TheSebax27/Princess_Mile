@@ -59,6 +59,9 @@ export function useUsuarios(activo: boolean) {
 
       await refresh();
       return { ok: true, error: null };
+    } catch (err) {
+      const mensaje = err instanceof Error ? err.message : 'Error inesperado al crear el usuario';
+      return { ok: false, error: mensaje };
     } finally {
       resumeAuthListener();
     }
