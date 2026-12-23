@@ -4,6 +4,7 @@ import { X, Plus, Trash2, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useGallery, thumbnailUrl, type FotoGaleria } from '../hooks/useGallery';
+import { fallbackAOriginal } from '../lib/image';
 import { useAuth } from '../context/AuthContext';
 
 const ROTACIONES = [-3, 2, -2.5, 3, -1.5, 1.5];
@@ -37,6 +38,7 @@ function LazyImg({ src, alt, className }: { src: string; alt: string; className?
           loading="lazy"
           decoding="async"
           onLoad={() => setLoaded(true)}
+          onError={fallbackAOriginal(src)}
           className={`h-full w-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
       )}

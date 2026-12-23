@@ -6,7 +6,7 @@ import { SectionTitle } from '../components/ui/GlassCard';
 import { useCitas } from '../hooks/useCitas';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import { thumbnailUrl } from '../lib/image';
+import { thumbnailUrl, fallbackAOriginal } from '../lib/image';
 import type { Cita } from '../types';
 
 const TOTAL_META = 100;
@@ -64,7 +64,7 @@ function BookPage({ cita, puedeEditar, onComplete, onUncomplete, onRemove }: {
       {/* Photo area */}
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-t-2xl bg-panel-2">
         {cita.foto_url ? (
-          <img src={thumbnailUrl(cita.foto_url, 600)} alt={cita.titulo} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          <img src={thumbnailUrl(cita.foto_url, 600)} alt={cita.titulo} loading="lazy" decoding="async" onError={fallbackAOriginal(cita.foto_url)} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
             <div className="flex flex-col items-center gap-2 text-text-muted/40">

@@ -11,7 +11,7 @@ import { generarResumenMilenaPdf } from '../lib/generarResumenPdf';
 import { generarResumenImagen } from '../lib/generarResumenImagen';
 import { SPOTIFY_PLAYLIST_URL } from '../lib/spotify';
 import { mensajesDemo, frasesDemo } from '../data/demoData';
-import { thumbnailUrl } from '../lib/image';
+import { thumbnailUrl, fallbackAOriginal } from '../lib/image';
 import type { Mensaje } from '../types';
 import perfilImg from '../assets/gallery/m2.jpeg';
 
@@ -244,7 +244,7 @@ export function Home() {
             <h3 className="font-display text-lg font-medium">Última foto</h3>
             {ultimaFoto && (
               <div className="mt-3 aspect-video w-full overflow-hidden rounded-xl">
-                <img src={thumbnailUrl(ultimaFoto.url, 500)} alt={ultimaFoto.titulo} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={thumbnailUrl(ultimaFoto.url, 500)} alt={ultimaFoto.titulo} loading="lazy" decoding="async" onError={fallbackAOriginal(ultimaFoto.url)} className="h-full w-full object-cover" />
               </div>
             )}
             <div className="mt-5 h-px bg-border" />
