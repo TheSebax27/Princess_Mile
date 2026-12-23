@@ -26,8 +26,9 @@ export function usePresence(): UsuarioActivo[] {
       setActivos([]);
       return;
     }
+    const client = supabase;
 
-    const channel: RealtimeChannel = supabase.channel('usuarios-en-linea', {
+    const channel: RealtimeChannel = client.channel('usuarios-en-linea', {
       config: { presence: { key: authId } },
     });
 
@@ -47,7 +48,7 @@ export function usePresence(): UsuarioActivo[] {
     });
 
     return () => {
-      supabase.removeChannel(channel);
+      client.removeChannel(channel);
     };
   }, [authId, nombre]);
 

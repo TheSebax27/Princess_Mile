@@ -28,8 +28,9 @@ export function useTypingIndicator(canal: string) {
 
   useEffect(() => {
     if (!supabase || !isSupabaseConfigured || !authId) return;
+    const client = supabase;
 
-    const channel = supabase.channel(`escribiendo:${canal}`);
+    const channel = client.channel(`escribiendo:${canal}`);
     channelRef.current = channel;
 
     channel.on('broadcast', { event: 'typing' }, ({ payload }) => {
@@ -48,7 +49,7 @@ export function useTypingIndicator(canal: string) {
 
     const timeouts = timeoutsRef.current;
     return () => {
-      supabase.removeChannel(channel);
+      client.removeChannel(channel);
       Object.values(timeouts).forEach(clearTimeout);
     };
   }, [canal, authId]);
