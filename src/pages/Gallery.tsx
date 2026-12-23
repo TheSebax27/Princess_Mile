@@ -1,26 +1,50 @@
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Trash2, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
-import { useGallery, type FotoGaleria } from '../hooks/useGallery';
+import { useGallery, thumbnailUrl, type FotoGaleria } from '../hooks/useGallery';
 import { useAuth } from '../context/AuthContext';
 
 const ROTACIONES = [-3, 2, -2.5, 3, -1.5, 1.5];
 
+function useInView(ref: React.RefObject<HTMLElement | null>, margin = '200px') {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { rootMargin: margin },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [ref, margin]);
+  return visible;
+}
+
 function LazyImg({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref);
   const [loaded, setLoaded] = useState(false);
+  const thumb = thumbnailUrl(src, 400);
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      onLoad={() => setLoaded(true)}
-      className={`${className ?? ''} transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
-    />
+    <div ref={ref} className={`${className ?? ''} relative bg-panel-2`}>
+      {visible && (
+        <img
+          src={thumb}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          className={`h-full w-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        />
+      )}
+    </div>
   );
 }
+
+const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function Gallery() {
   const { fotos, apiAvailable, uploading, upload, remove } = useGallery();
@@ -58,7 +82,7 @@ export function Gallery() {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.5, ease: easeOut }}
         className="mb-8 flex flex-wrap items-start justify-between gap-4"
       >
         <SectionTitle eyebrow="Recuerdos" title="Galería" subtitle="Momentos que quiero conservar tal cual fueron." />
@@ -111,17 +135,16 @@ export function Gallery() {
           return (
             <motion.div
               key={foto.id}
-              initial={{ opacity: 0, y: 24, rotate: rotacion * 2.5 }}
-              whileInView={{ opacity: 1, y: 0, rotate: rotacion }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ delay: (i % 6) * 0.07, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ rotate: 0, y: -8, scale: 1.045, transition: { duration: 0.25 } }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ delay: (i % 6) * 0.05, duration: 0.4, ease: easeOut }}
               className="group relative mb-6 break-inside-avoid cursor-pointer"
-              style={{ transformOrigin: 'center bottom' }}
+              style={{ transformOrigin: 'center bottom', rotate: `${rotacion}deg` }}
             >
               <button
                 onClick={() => setSeleccionada(foto)}
-                className="block w-full rounded-[3px] bg-[#fafaf7] p-2.5 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.55)] transition-shadow duration-300 group-hover:shadow-[0_20px_35px_-10px_rgba(0,0,0,0.65)]"
+                className="block w-full rounded-[3px] bg-[#fafaf7] p-2.5 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:shadow-[0_20px_35px_-10px_rgba(0,0,0,0.65)] group-hover:-translate-y-2 group-hover:scale-[1.03]"
               >
                 <span className="block aspect-[4/5] w-full overflow-hidden bg-panel-2">
                   <LazyImg
@@ -167,8 +190,10 @@ export function Gallery() {
               <X className="h-6 w-6" />
             </motion.button>
             <motion.img
-              layoutId={`foto-${seleccionada.id}`}
-              transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ duration: 0.3, ease: easeOut }}
               src={seleccionada.url}
               alt={seleccionada.titulo}
               className="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl"

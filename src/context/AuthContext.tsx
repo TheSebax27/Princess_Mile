@@ -14,6 +14,7 @@ interface AuthResult {
 interface AuthContextValue {
   isUnlocked: boolean;
   loading: boolean;
+  authId: string | null;
   nombre: string | null;
   rol: Rol | null;
   puedeEditar: boolean;
@@ -134,6 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         isUnlocked: !isSupabaseConfigured || Boolean(session),
         loading,
+        authId: usuario?.auth_id ?? null,
         nombre: usuario?.nombre ?? null,
         rol,
         puedeEditar: rol === 'admin' || rol === 'editor',

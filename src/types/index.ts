@@ -7,6 +7,14 @@ export interface Mensaje {
   leido: boolean;
 }
 
+export interface ComentarioMensaje {
+  id: string;
+  mensaje_id: string;
+  autor: string;
+  texto: string;
+  created_at: string;
+}
+
 export interface FotoGaleria {
   id: string;
   url: string;
@@ -169,6 +177,17 @@ export interface Logro {
   icono: string;
   desbloqueado: boolean;
   fecha_desbloqueo: string | null;
+}
+
+export interface Cita {
+  id: string;
+  numero: number;
+  titulo: string;
+  lugar: string;
+  descripcion: string;
+  fecha: string | null;
+  foto_url: string | null;
+  completada: boolean;
 }
 
 export type Rol = 'admin' | 'editor' | 'visualizador';

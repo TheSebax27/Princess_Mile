@@ -1,12 +1,36 @@
 import { Menu } from 'lucide-react';
 import { useMemo } from 'react';
 import { configDemo } from '../../data/demoData';
+import { usePresence } from '../../hooks/usePresence';
+import { useAuth } from '../../context/AuthContext';
 
 const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const meses = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
 ];
+
+function PresenceBadge() {
+  const { authId } = useAuth();
+  const activos = usePresence();
+  const otros = activos.filter((u) => u.auth_id !== authId);
+
+  if (otros.length === 0) return null;
+
+  const texto = otros.length === 1
+    ? `${otros[0].nombre} está conectada`
+    : `${otros.length} personas conectadas`;
+
+  return (
+    <div className="hidden items-center gap-2 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1.5 sm:flex">
+      <span className="relative flex h-2 w-2">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" />
+      </span>
+      <span className="text-xs font-medium text-green-400">{texto}</span>
+    </div>
+  );
+}
 
 export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
   const fecha = useMemo(() => {
@@ -31,6 +55,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
           <p className="text-xs capitalize text-text-muted sm:text-sm">{fecha}</p>
         </div>
       </div>
+      <PresenceBadge />
     </header>
   );
 }

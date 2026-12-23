@@ -4,6 +4,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { usePostIts } from '../hooks/usePostIts';
+import { useTypingIndicator } from '../hooks/useTypingIndicator';
 import { useAuth } from '../context/AuthContext';
 
 const NOTE_COLORS: { hex: string; label: string }[] = [
@@ -18,6 +19,7 @@ const NOTE_COLORS: { hex: string; label: string }[] = [
 export function MuroPostIts() {
   const { postits, apiAvailable, add, remove } = usePostIts();
   const { puedeEditar, nombre } = useAuth();
+  const { escribiendo, notificarEscribiendo } = useTypingIndicator('postits');
   const [modal, setModal] = useState(false);
   const [texto, setTexto] = useState('');
   const [color, setColor] = useState(NOTE_COLORS[0].hex);
@@ -34,12 +36,22 @@ export function MuroPostIts() {
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
         className="mb-10 flex flex-wrap items-start justify-between gap-4">
         <SectionTitle eyebrow="Notas con amor" title="Muro de Post-its" subtitle="Pegá notas, mensajes y recuerdos." />
-        {apiAvailable && puedeEditar && (
-          <button onClick={() => setModal(true)}
-            className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-red-bright to-red-dark text-white shadow-lg shadow-red/30 transition-transform duration-200 hover:scale-110 active:scale-95">
-            <Plus className="h-7 w-7 transition-transform duration-200 group-hover:rotate-90" />
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          {escribiendo.length > 0 && (
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-xs italic text-text-muted">
+              {escribiendo.join(', ')} {escribiendo.length === 1 ? 'está' : 'están'} escribiendo
+              <span className="inline-flex w-4 justify-start">
+                <span className="animate-pulse">...</span>
+              </span>
+            </motion.p>
+          )}
+          {apiAvailable && puedeEditar && (
+            <button onClick={() => setModal(true)}
+              className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-red-bright to-red-dark text-white shadow-lg shadow-red/30 transition-transform duration-200 hover:scale-110 active:scale-95">
+              <Plus className="h-7 w-7 transition-transform duration-200 group-hover:rotate-90" />
+            </button>
+          )}
+        </div>
       </motion.div>
 
       {postits.length === 0 && (
@@ -118,7 +130,7 @@ export function MuroPostIts() {
                 <h3 className="font-display text-lg font-medium">Nueva nota</h3>
                 <button onClick={() => setModal(false)} className="text-text-muted hover:text-white"><X className="h-5 w-5" /></button>
               </div>
-              <textarea value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe tu nota..." rows={4}
+              <textarea value={texto} onChange={(e) => { setTexto(e.target.value); notificarEscribiendo(); }} placeholder="Escribe tu nota..." rows={4}
                 className="w-full resize-none rounded-xl border border-border bg-panel/70 px-4 py-3 text-sm text-white placeholder:text-text-muted focus:border-red/60 focus:outline-none" />
               <div>
                 <p className="mb-2 text-xs text-text-muted">Color</p>

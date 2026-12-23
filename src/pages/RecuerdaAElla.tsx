@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useRecuerdaAElla } from '../hooks/useRecuerdaAElla';
 import { useAuth } from '../context/AuthContext';
+import { thumbnailUrl } from '../lib/image';
 
 export function RecuerdaAElla() {
   const { items, apiAvailable, uploading, add, remove } = useRecuerdaAElla();
@@ -59,7 +60,7 @@ export function RecuerdaAElla() {
             className="group relative mb-5 break-inside-avoid cursor-pointer"
             onClick={() => setSeleccionada(item.id === seleccionada ? null : item.id)}>
             <div className="overflow-hidden rounded-2xl">
-              <img src={item.foto_url} alt="" loading="lazy" decoding="async"
+              <img src={thumbnailUrl(item.foto_url, 500)} alt="" loading="lazy" decoding="async"
                 className="w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             </div>
             {item.texto && (

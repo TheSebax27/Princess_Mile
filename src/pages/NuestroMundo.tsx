@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useNuestroMundo } from '../hooks/useNuestroMundo';
 import { useAuth } from '../context/AuthContext';
+import { thumbnailUrl } from '../lib/image';
 
 export function NuestroMundo() {
   const { lugares, apiAvailable, uploading, add, remove } = useNuestroMundo();
@@ -61,7 +62,7 @@ export function NuestroMundo() {
             className="glass group relative overflow-hidden rounded-2xl">
             {lugar.foto_url && (
               <div className="aspect-[16/10] w-full overflow-hidden">
-                <img src={lugar.foto_url} alt={lugar.titulo} loading="lazy" decoding="async"
+                <img src={thumbnailUrl(lugar.foto_url, 500)} alt={lugar.titulo} loading="lazy" decoding="async"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
               </div>
             )}

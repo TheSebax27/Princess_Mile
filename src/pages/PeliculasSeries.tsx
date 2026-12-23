@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { usePelis } from '../hooks/usePelis';
 import { useAuth } from '../context/AuthContext';
+import { thumbnailUrl } from '../lib/image';
 
 function Stars({ value, onChange }: { value: number | null; onChange?: (v: number) => void }) {
   return (
@@ -72,7 +73,7 @@ export function PeliculasSeries() {
               <motion.div key={p.id} layout className="glass group relative overflow-hidden rounded-2xl">
                 {p.poster_url && (
                   <div className="h-44 overflow-hidden">
-                    <img src={p.poster_url} alt={p.titulo} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                    <img src={thumbnailUrl(p.poster_url, 400)} alt={p.titulo} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
                   </div>
                 )}
                 <div className="p-4">
@@ -111,7 +112,7 @@ export function PeliculasSeries() {
               <motion.div key={p.id} layout className="glass group relative overflow-hidden rounded-2xl">
                 {p.poster_url && (
                   <div className="h-44 overflow-hidden">
-                    <img src={p.poster_url} alt={p.titulo} className="h-full w-full object-cover opacity-80" loading="lazy" />
+                    <img src={thumbnailUrl(p.poster_url, 400)} alt={p.titulo} className="h-full w-full object-cover opacity-80" loading="lazy" />
                   </div>
                 )}
                 <div className="p-4">

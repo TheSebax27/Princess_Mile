@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
+export { thumbnailUrl } from '../lib/image';
+
 export interface FotoGaleria {
   id: string;
   url: string;

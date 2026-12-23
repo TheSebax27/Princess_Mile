@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { SectionTitle, GlassCard } from '../components/ui/GlassCard';
 import { useAuth } from '../context/AuthContext';
 import { useUsuarios } from '../hooks/useUsuarios';
+import { usePresence } from '../hooks/usePresence';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { Rol } from '../types';
 
@@ -17,6 +18,8 @@ const ROLES: Rol[] = ['visualizador', 'editor', 'admin'];
 
 function GestionUsuarios() {
   const { usuarios, loading, cambiarRol, crearUsuario, eliminarUsuario } = useUsuarios(true);
+  const activos = usePresence();
+  const idsActivos = new Set(activos.map((a) => a.auth_id));
   const [mostrarForm, setMostrarForm] = useState(false);
   const [nuevoNombre, setNuevoNombre] = useState('');
   const [nuevoEmail, setNuevoEmail] = useState('');
@@ -46,7 +49,8 @@ function GestionUsuarios() {
       setNuevoNombre(''); setNuevoEmail(''); setNuevoPassword(''); setNuevoRol('visualizador');
       setMostrarForm(false);
     } else {
-      toast.error(result.error ?? 'No se pudo crear el usuario');
+      const msg = typeof result.error === 'string' && result.error ? result.error : 'No se pudo crear el usuario';
+      toast.error(msg);
     }
     setCreando(false);
   };
@@ -67,7 +71,12 @@ function GestionUsuarios() {
           </div>
           <div>
             <p className="text-sm font-medium">Usuarios y roles</p>
-            <p className="text-xs text-text-muted">Administra las cuentas y sus permisos.</p>
+            <p className="text-xs text-text-muted">
+              Administra las cuentas y sus permisos.
+              {activos.length > 0 && (
+                <span className="ml-1.5 text-green-400">· {activos.length} en línea ahora</span>
+              )}
+            </p>
           </div>
         </div>
         <button onClick={() => setMostrarForm(!mostrarForm)}
@@ -112,7 +121,13 @@ function GestionUsuarios() {
       <div className="space-y-2">
         {usuarios.map((u) => (
           <div key={u.id} className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-panel/70 px-3.5 py-2.5">
-            <span className="truncate text-sm">{u.nombre}</span>
+            <span className="flex items-center gap-2 truncate text-sm">
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${idsActivos.has(u.auth_id) ? 'bg-green-400' : 'bg-white/15'}`}
+                title={idsActivos.has(u.auth_id) ? 'En línea' : 'Desconectado'}
+              />
+              {u.nombre}
+            </span>
             <div className="flex items-center gap-2">
               <select
                 value={u.rol}

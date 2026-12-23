@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { usePlanes, type Plan, type PlanEstado } from '../hooks/usePlanes';
 import { useAuth } from '../context/AuthContext';
+import { thumbnailUrl } from '../lib/image';
 
 function formatFecha(iso: string) {
   return new Date(iso + 'T00:00:00').toLocaleDateString('es-CO', {
@@ -157,7 +158,7 @@ export function Planes() {
             >
               <div className="relative h-40 w-full bg-panel-2">
                 {p.foto ? (
-                  <img src={p.foto} alt={p.lugar} className="h-full w-full object-cover" />
+                  <img src={thumbnailUrl(p.foto, 400)} alt={p.lugar} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-text-muted">
                     <ImageIcon className="h-8 w-8 opacity-40" />

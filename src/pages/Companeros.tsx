@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useCompaneros } from '../hooks/useCompaneros';
 import { useAuth } from '../context/AuthContext';
+import { thumbnailUrl } from '../lib/image';
 
 const PAW_SVG = (
   <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
@@ -98,7 +99,7 @@ export function Companeros() {
                 <div className="group relative w-64 sm:w-72">
                   {/* Foto circular */}
                   <div className="mx-auto h-52 w-52 overflow-hidden rounded-full border-4 border-red/20 shadow-[0_0_30px_-8px_rgba(200,10,25,0.4)] transition-shadow duration-500 group-hover:shadow-[0_0_40px_-4px_rgba(255,20,35,0.5)] sm:h-60 sm:w-60">
-                    <img src={comp.foto_url} alt={comp.nombre} loading="lazy" decoding="async"
+                    <img src={thumbnailUrl(comp.foto_url, 300)} alt={comp.nombre} loading="lazy" decoding="async"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                   </div>
                   {/* Nombre */}

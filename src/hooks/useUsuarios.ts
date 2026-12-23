@@ -47,14 +47,15 @@ export function useUsuarios(activo: boolean) {
         });
       }
 
-      await supabase.rpc('admin_confirm_user', { user_id: authId });
+      const { error: rpcErr } = await supabase.rpc('admin_confirm_user', { user_id: authId });
+      if (rpcErr) return { ok: false, error: `Confirmar: ${rpcErr.message}` };
 
       const { error: dbErr } = await supabase.from('usuarios').insert({
         auth_id: authId,
         nombre,
         rol,
       });
-      if (dbErr) return { ok: false, error: dbErr.message };
+      if (dbErr) return { ok: false, error: `Insertar: ${dbErr.message}` };
 
       await refresh();
       return { ok: true, error: null };

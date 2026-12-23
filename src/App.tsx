@@ -24,6 +24,7 @@ const PeliculasSeries = lazy(() => import('./pages/PeliculasSeries').then(m => (
 const MuroPostIts = lazy(() => import('./pages/MuroPostIts').then(m => ({ default: m.MuroPostIts })));
 const Comparador = lazy(() => import('./pages/Comparador').then(m => ({ default: m.Comparador })));
 const Logros = lazy(() => import('./pages/Logros').then(m => ({ default: m.Logros })));
+const Citas100 = lazy(() => import('./pages/Citas100').then(m => ({ default: m.Citas100 })));
 const Settings = lazy(() => import('./pages/Settings').then(m => ({ default: m.Settings })));
 
 function PageLoader() {
@@ -62,6 +63,7 @@ function Gate() {
         <Route path="/muro" element={<Suspense fallback={<PageLoader />}><MuroPostIts /></Suspense>} />
         <Route path="/comparador" element={<Suspense fallback={<PageLoader />}><Comparador /></Suspense>} />
         <Route path="/logros" element={<Suspense fallback={<PageLoader />}><Logros /></Suspense>} />
+        <Route path="/citas" element={<Suspense fallback={<PageLoader />}><Citas100 /></Suspense>} />
         <Route path="/configuracion" element={<Suspense fallback={<PageLoader />}><Settings /></Suspense>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

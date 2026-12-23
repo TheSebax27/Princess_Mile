@@ -21,6 +21,7 @@ import {
   StickyNote,
   Users,
   Trophy,
+  HeartHandshake,
 } from 'lucide-react';
 import clsx from 'clsx';
 import type { LucideIcon } from 'lucide-react';
@@ -41,6 +42,7 @@ const sections: (NavItem | NavGroup)[] = [
       { to: '/retos', label: 'Retos de Pareja', icon: Swords },
       { to: '/comparador', label: 'Él vs Ella', icon: Users },
       { to: '/logros', label: 'Logros', icon: Trophy },
+      { to: '/citas', label: '100 Citas', icon: HeartHandshake },
     ],
   },
   {
