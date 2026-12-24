@@ -1,4 +1,6 @@
-import { NavLink } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Home,
   Mail,
@@ -22,6 +24,7 @@ import {
   Users,
   Trophy,
   HeartHandshake,
+  ChevronDown,
 } from 'lucide-react';
 import clsx from 'clsx';
 import type { LucideIcon } from 'lucide-react';
@@ -76,6 +79,17 @@ function isGroup(entry: NavItem | NavGroup): entry is NavGroup {
   return 'items' in entry;
 }
 
+const KEY_GRUPOS_COLAPSADOS = 'princesa-mile:sidebar-colapsados';
+
+function leerColapsados(): Set<string> {
+  try {
+    const guardado = localStorage.getItem(KEY_GRUPOS_COLAPSADOS);
+    return guardado ? new Set(JSON.parse(guardado)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
 function SidebarLink({ to, label, icon: Icon, onClick }: NavItem & { onClick?: () => void }) {
   return (
     <NavLink
@@ -98,6 +112,19 @@ function SidebarLink({ to, label, icon: Icon, onClick }: NavItem & { onClick?: (
 }
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const location = useLocation();
+  const [colapsados, setColapsados] = useState<Set<string>>(leerColapsados);
+
+  const toggleGrupo = (label: string) => {
+    setColapsados((prev) => {
+      const next = new Set(prev);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
+      localStorage.setItem(KEY_GRUPOS_COLAPSADOS, JSON.stringify([...next]));
+      return next;
+    });
+  };
+
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col border-r border-border bg-panel/60 backdrop-blur-xl">
       <div className="flex items-center gap-2 px-6 py-6">
@@ -114,14 +141,33 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           if (!isGroup(entry)) {
             return <SidebarLink key={entry.to} {...entry} onClick={onNavigate} />;
           }
+          const tieneActiva = entry.items.some((item) => location.pathname === item.to);
+          const abierto = tieneActiva || !colapsados.has(entry.label);
           return (
             <div key={entry.label} className={clsx(i > 0 && 'mt-4')}>
-              <span className="mb-1 block px-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-text-muted/60">
+              <button
+                type="button"
+                onClick={() => toggleGrupo(entry.label)}
+                className="mb-1 flex w-full items-center justify-between rounded-lg px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-text-muted/60 transition-colors hover:text-text-muted"
+              >
                 {entry.label}
-              </span>
-              {entry.items.map((item) => (
-                <SidebarLink key={item.to} {...item} onClick={onNavigate} />
-              ))}
+                <ChevronDown className={clsx('h-3 w-3 transition-transform duration-300', !abierto && '-rotate-90')} />
+              </button>
+              <AnimatePresence initial={false}>
+                {abierto && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden"
+                  >
+                    {entry.items.map((item) => (
+                      <SidebarLink key={item.to} {...item} onClick={onNavigate} />
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           );
         })}

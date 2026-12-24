@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { Login } from './pages/Login';
+import { ResetPassword } from './pages/ResetPassword';
 import { Home } from './pages/Home';
 
 const Messages = lazy(() => import('./pages/Messages').then(m => ({ default: m.Messages })));
@@ -36,9 +37,10 @@ function PageLoader() {
 }
 
 function Gate() {
-  const { isUnlocked, loading } = useAuth();
+  const { isUnlocked, loading, recuperando } = useAuth();
 
   if (loading) return null;
+  if (recuperando) return <ResetPassword />;
   if (!isUnlocked) return <Login />;
 
   return (

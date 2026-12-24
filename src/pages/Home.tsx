@@ -7,8 +7,6 @@ import { GlassCard } from '../components/ui/GlassCard';
 import { useSupabaseTable } from '../hooks/useSupabaseTable';
 import { useGallery } from '../hooks/useGallery';
 import { useResumenMilena } from '../hooks/useResumenMilena';
-import { generarResumenMilenaPdf } from '../lib/generarResumenPdf';
-import { generarResumenImagen } from '../lib/generarResumenImagen';
 import { SPOTIFY_PLAYLIST_URL } from '../lib/spotify';
 import { mensajesDemo, frasesDemo } from '../data/demoData';
 import { thumbnailUrl, fallbackAOriginal } from '../lib/image';
@@ -64,6 +62,7 @@ export function Home() {
   const handleExportar = async () => {
     setExportando(true);
     try {
+      const { generarResumenMilenaPdf } = await import('../lib/generarResumenPdf');
       await generarResumenMilenaPdf({
         info: resumen.info,
         rasgos: resumen.rasgos,
@@ -85,6 +84,7 @@ export function Home() {
   const handleImagen = async () => {
     setGenerandoImg(true);
     try {
+      const { generarResumenImagen } = await import('../lib/generarResumenImagen');
       await generarResumenImagen({
         info: resumen.info,
         rasgos: resumen.rasgos,

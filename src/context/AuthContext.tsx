@@ -26,6 +26,9 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   pauseAuthListener: () => void;
   resumeAuthListener: () => void;
+  recuperando: boolean;
+  solicitarRecuperacion: (email: string) => Promise<AuthResult>;
+  actualizarPassword: (password: string) => Promise<AuthResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -41,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [duracionSesion, setDuracionSesionState] = useState<DuracionSesion>(
     () => (localStorage.getItem(KEY_DURACION) as DuracionSesion) || 'siempre',
   );
+  const [recuperando, setRecuperando] = useState(false);
   const authPausedRef = useRef(false);
   const pauseAuthListener = () => { authPausedRef.current = true; };
   const resumeAuthListener = () => { authPausedRef.current = false; };
@@ -91,6 +95,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   };
 
+  const solicitarRecuperacion = async (email: string): Promise<AuthResult> => {
+    if (!supabase) return { ok: false, error: 'Supabase no está configurado' };
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin,
+    });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  };
+
+  const actualizarPassword = async (password: string): Promise<AuthResult> => {
+    if (!supabase) return { ok: false, error: 'Supabase no está configurado' };
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) return { ok: false, error: error.message };
+    setRecuperando(false);
+    return { ok: true };
+  };
+
   useEffect(() => {
     if (!supabase) {
       setLoading(false);
@@ -103,8 +124,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       if (authPausedRef.current) return;
+      if (event === 'PASSWORD_RECOVERY') setRecuperando(true);
       setSession(s);
       if (s) cargarUsuario(s.user.id);
       else setUsuario(null);
@@ -147,6 +169,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         pauseAuthListener,
         resumeAuthListener,
+        recuperando,
+        solicitarRecuperacion,
+        actualizarPassword,
       }}
     >
       {children}

@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useUsuarios } from '../hooks/useUsuarios';
 import { usePresence } from '../hooks/usePresence';
 import { isSupabaseConfigured } from '../lib/supabase';
+import { traducirErrorAuth } from '../lib/authErrors';
 import type { Rol } from '../types';
 
 const ROL_LABEL: Record<string, string> = {
@@ -57,7 +58,7 @@ function GestionUsuarios() {
       setMostrarForm(false);
     } else {
       const msg = typeof result.error === 'string' && result.error ? result.error : 'No se pudo crear el usuario';
-      toast.error(msg);
+      toast.error(traducirErrorAuth(msg));
     }
     setCreando(false);
   };

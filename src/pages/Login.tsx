@@ -3,9 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2, Eye, EyeOff, User, Lock, ArrowRight, Fingerprint } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AnimatedBackground } from '../components/ui/AnimatedBackground';
+import { traducirErrorAuth } from '../lib/authErrors';
 
 export function Login() {
-  const { login, signup } = useAuth();
+  const { login, signup, solicitarRecuperacion } = useAuth();
   const [modo, setModo] = useState<'entrar' | 'crear'>('entrar');
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
@@ -14,6 +15,7 @@ export function Login() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [enviandoRecuperacion, setEnviandoRecuperacion] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -22,10 +24,31 @@ export function Login() {
     setCargando(true);
     try {
       const res = modo === 'entrar' ? await login(email, password) : await signup(email, password, nombre);
-      if (!res.ok) setError(res.error ?? 'Algo salió mal');
+      if (!res.ok) setError(traducirErrorAuth(res.error ?? 'Algo salió mal'));
       else if (res.requiereConfirmacion) setInfo('Revisa tu correo para confirmar la cuenta antes de entrar.');
+    } catch (err) {
+      setError(traducirErrorAuth(err instanceof Error ? err.message : 'Error inesperado al iniciar sesión'));
     } finally {
       setCargando(false);
+    }
+  };
+
+  const handleRecuperar = async () => {
+    if (!email.trim()) {
+      setError('Escribí tu correo arriba primero.');
+      return;
+    }
+    setError(null);
+    setInfo(null);
+    setEnviandoRecuperacion(true);
+    try {
+      const res = await solicitarRecuperacion(email);
+      if (res.ok) setInfo('Te enviamos un correo con un enlace para elegir una contraseña nueva.');
+      else setError(traducirErrorAuth(res.error ?? 'No se pudo enviar el correo'));
+    } catch (err) {
+      setError(traducirErrorAuth(err instanceof Error ? err.message : 'Error inesperado'));
+    } finally {
+      setEnviandoRecuperacion(false);
     }
   };
 
@@ -130,6 +153,17 @@ export function Login() {
               {showPwd ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
+
+          {modo === 'entrar' && (
+            <button
+              type="button"
+              onClick={handleRecuperar}
+              disabled={enviandoRecuperacion}
+              className="mb-4 -mt-1 block text-[12.5px] text-[#9c9096] underline hover:text-[#ff6b74] disabled:opacity-60"
+            >
+              {enviandoRecuperacion ? 'Enviando...' : '¿Olvidaste tu contraseña?'}
+            </button>
+          )}
 
           <button type="submit" disabled={cargando} className="btn-enter">
             {cargando ? (
