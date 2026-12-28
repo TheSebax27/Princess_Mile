@@ -5,11 +5,13 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useNuestroMundo } from '../hooks/useNuestroMundo';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 import { thumbnailUrl, fallbackAOriginal } from '../lib/image';
 
 export function NuestroMundo() {
   const { lugares, apiAvailable, uploading, add, remove } = useNuestroMundo();
   const { puedeEditar } = useAuth();
+  const confirm = useConfirm();
   const [modal, setModal] = useState(false);
   const [titulo, setTitulo] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -32,6 +34,12 @@ export function NuestroMundo() {
       toast.success('Lugar agregado');
       setModal(false); setTitulo(''); setDescripcion(''); setFecha(''); setUbicacion(''); setFile(null); setPreview(null);
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Error al agregar'); }
+  };
+
+  const handleDelete = async (id: string, titulo: string) => {
+    const ok = await confirm({ message: `¿Eliminar "${titulo}"? No se puede deshacer.` });
+    if (!ok) return;
+    remove(id).then((eliminado) => eliminado ? toast.success('Eliminado') : toast.error('Error'));
   };
 
   return (
@@ -79,7 +87,7 @@ export function NuestroMundo() {
               </div>
             </div>
             {puedeEditar && (
-              <button onClick={() => remove(lugar.id).then(ok => ok ? toast.success('Eliminado') : toast.error('Error'))}
+              <button onClick={() => handleDelete(lugar.id, lugar.titulo)}
                 className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 hover:bg-red">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

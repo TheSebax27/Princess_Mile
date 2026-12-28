@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Mail, Image as ImageIcon, Music, ArrowRight, Heart, FileDown, Loader2, Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { GlassCard } from '../components/ui/GlassCard';
+import { Hoy } from '../components/home/Hoy';
 import { useSupabaseTable } from '../hooks/useSupabaseTable';
 import { useGallery } from '../hooks/useGallery';
 import { useResumenMilena } from '../hooks/useResumenMilena';
@@ -212,6 +213,8 @@ export function Home() {
           ))}
         </div>
       </motion.div>
+
+      <Hoy />
 
       {/* Cards */}
       <motion.div

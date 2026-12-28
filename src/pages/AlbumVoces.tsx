@@ -5,10 +5,12 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useVoces } from '../hooks/useVoces';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 
 export function AlbumVoces() {
   const { voces, apiAvailable, uploading, add, remove } = useVoces();
   const { puedeEditar } = useAuth();
+  const confirm = useConfirm();
   const [modal, setModal] = useState(false);
   const [titulo, setTitulo] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -42,6 +44,13 @@ export function AlbumVoces() {
 
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  const handleDelete = async (id: string, titulo: string) => {
+    const ok = await confirm({ message: `¿Eliminar "${titulo}"? No se puede deshacer.` });
+    if (!ok) return;
+    if (playing === id) { audioRef.current?.pause(); setPlaying(null); }
+    remove(id).then((eliminado) => eliminado ? toast.success('Eliminado') : toast.error('Error'));
+  };
 
   return (
     <div>
@@ -83,7 +92,7 @@ export function AlbumVoces() {
             </div>
             <Mic className="h-4 w-4 shrink-0 text-red/30" />
             {puedeEditar && (
-              <button onClick={() => { if (playing === voz.id) { audioRef.current?.pause(); setPlaying(null); } remove(voz.id).then((ok) => ok ? toast.success('Eliminado') : toast.error('Error')); }}
+              <button onClick={() => handleDelete(voz.id, voz.titulo)}
                 className="shrink-0 rounded-full bg-black/50 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red">
                 <Trash2 className="h-3 w-3" />
               </button>

@@ -6,6 +6,7 @@ import { SectionTitle } from '../components/ui/GlassCard';
 import { usePostIts } from '../hooks/usePostIts';
 import { useTypingIndicator } from '../hooks/useTypingIndicator';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 
 const NOTE_COLORS: { hex: string; label: string }[] = [
   { hex: '#fef08a', label: 'Amarillo' },
@@ -20,6 +21,7 @@ export function MuroPostIts() {
   const { postits, apiAvailable, add, remove } = usePostIts();
   const { puedeEditar, nombre } = useAuth();
   const { escribiendo, notificarEscribiendo } = useTypingIndicator('postits');
+  const confirm = useConfirm();
   const [modal, setModal] = useState(false);
   const [texto, setTexto] = useState('');
   const [color, setColor] = useState(NOTE_COLORS[0].hex);
@@ -29,6 +31,12 @@ export function MuroPostIts() {
     const ok = await add(texto.trim(), nombre || 'Anónimo', color);
     if (ok) { toast.success('Nota pegada'); setModal(false); setTexto(''); }
     else toast.error('Error');
+  };
+
+  const handleDelete = async (id: string) => {
+    const ok = await confirm({ message: '¿Quitar esta nota del muro? No se puede deshacer.' });
+    if (!ok) return;
+    remove(id).then((eliminado) => eliminado ? toast.success('Nota quitada') : toast.error('Error'));
   };
 
   return (
@@ -83,7 +91,7 @@ export function MuroPostIts() {
                 <p className="whitespace-pre-wrap text-sm font-medium leading-relaxed text-gray-800">{note.texto}</p>
                 <p className="mt-3 text-[10px] font-medium text-gray-500">— {note.autor}</p>
                 {puedeEditar && (
-                  <button onClick={() => remove(note.id).then((ok) => ok ? toast.success('Nota quitada') : toast.error('Error'))}
+                  <button onClick={() => handleDelete(note.id)}
                     className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red">
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -109,7 +117,7 @@ export function MuroPostIts() {
             <p className="whitespace-pre-wrap text-xs font-medium leading-relaxed text-gray-800">{note.texto}</p>
             <p className="mt-2 text-[9px] font-medium text-gray-500">— {note.autor}</p>
             {puedeEditar && (
-              <button onClick={() => remove(note.id).then((ok) => ok ? toast.success('Nota quitada') : toast.error('Error'))}
+              <button onClick={() => handleDelete(note.id)}
                 className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red">
                 <Trash2 className="h-2.5 w-2.5" />
               </button>

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useCitas } from '../hooks/useCitas';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 import { supabase } from '../lib/supabase';
 import { thumbnailUrl, fallbackAOriginal } from '../lib/image';
 import type { Cita } from '../types';
@@ -134,6 +135,7 @@ function BookPage({ cita, puedeEditar, onComplete, onUncomplete, onRemove }: {
 export function Citas100() {
   const { citas, apiAvailable, loading, add, complete, uncomplete, remove } = useCitas();
   const { puedeEditar } = useAuth();
+  const confirm = useConfirm();
   const [page, setPage] = useState(0);
   const [direction, setDirection] = useState(0);
   const [modalAdd, setModalAdd] = useState(false);
@@ -168,6 +170,8 @@ export function Citas100() {
       if (!error) {
         const { data } = supabase.storage.from('galeria-fotos').getPublicUrl(path);
         foto_url = data.publicUrl;
+      } else {
+        toast.error('No se pudo subir la foto, se guardará la cita sin ella');
       }
       setUploading(false);
     }
@@ -189,6 +193,9 @@ export function Citas100() {
   }, [modalComplete, fecha, complete]);
 
   const handleRemove = async (id: string) => {
+    const cita = citas.find((c) => c.id === id);
+    const confirmado = await confirm({ message: `¿Eliminar la cita "${cita?.titulo ?? ''}"? No se puede deshacer.` });
+    if (!confirmado) return;
     const ok = await remove(id);
     if (ok) {
       toast.success('Cita eliminada');

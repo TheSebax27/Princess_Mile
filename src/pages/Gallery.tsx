@@ -6,6 +6,7 @@ import { SectionTitle } from '../components/ui/GlassCard';
 import { useGallery, thumbnailUrl, type FotoGaleria } from '../hooks/useGallery';
 import { fallbackAOriginal } from '../lib/image';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 
 const ROTACIONES = [-3, 2, -2.5, 3, -1.5, 1.5];
 
@@ -51,6 +52,7 @@ const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export function Gallery() {
   const { fotos, apiAvailable, uploading, upload, remove } = useGallery();
   const { puedeEditar } = useAuth();
+  const confirm = useConfirm();
   const [seleccionada, setSeleccionada] = useState<FotoGaleria | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -70,14 +72,16 @@ export function Gallery() {
   }, [upload]);
 
   const handleDelete = useCallback(async (foto: FotoGaleria) => {
-    const ok = await remove(foto.id);
-    if (ok) {
+    const ok = await confirm({ message: `¿Eliminar "${foto.titulo}"? No se puede deshacer.` });
+    if (!ok) return;
+    const eliminado = await remove(foto.id);
+    if (eliminado) {
       toast.success('Foto eliminada');
       if (seleccionada?.id === foto.id) setSeleccionada(null);
     } else {
       toast.error('No se pudo eliminar la foto');
     }
-  }, [remove, seleccionada]);
+  }, [remove, seleccionada, confirm]);
 
   return (
     <div>

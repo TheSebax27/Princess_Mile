@@ -3,6 +3,7 @@ import { LogOut, Database, Info, ShieldCheck, Clock, Users, UserPlus, Loader2, T
 import toast from 'react-hot-toast';
 import { SectionTitle, GlassCard } from '../components/ui/GlassCard';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 import { useUsuarios } from '../hooks/useUsuarios';
 import { usePresence } from '../hooks/usePresence';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -19,6 +20,7 @@ const ROLES: Rol[] = ['visualizador', 'editor', 'admin'];
 
 function GestionUsuarios() {
   const { usuarios, loading, cambiarRol, crearUsuario, eliminarUsuario } = useUsuarios(true);
+  const confirm = useConfirm();
   const activos = usePresence();
   const idsActivos = new Set(activos.map((a) => a.auth_id));
   const [mostrarForm, setMostrarForm] = useState(false);
@@ -64,7 +66,8 @@ function GestionUsuarios() {
   };
 
   const handleEliminar = async (id: string, authId: string, nombre: string) => {
-    if (!confirm(`¿Eliminar a ${nombre}? Esta acción no se puede deshacer.`)) return;
+    const confirmado = await confirm({ message: `¿Eliminar a ${nombre}? Esta acción no se puede deshacer.` });
+    if (!confirmado) return;
     const ok = await eliminarUsuario(id, authId);
     if (ok) toast.success('Usuario eliminado');
     else toast.error('No se pudo eliminar');

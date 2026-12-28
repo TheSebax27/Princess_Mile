@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useAudios, type AudioClip } from '../hooks/useAudios';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 
 function formatTime(segundos: number) {
   const m = Math.floor(segundos / 60);
@@ -95,6 +96,7 @@ function AudioCard({
 export function Audios() {
   const { audios, apiAvailable, uploading, upload, remove } = useAudios();
   const { puedeEditar } = useAuth();
+  const confirm = useConfirm();
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [form, setForm] = useState<{ titulo: string; file: File | null } | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -126,6 +128,8 @@ export function Audios() {
   };
 
   const handleDelete = async (audio: AudioClip) => {
+    const confirmado = await confirm({ message: `¿Eliminar "${audio.titulo}"? No se puede deshacer.` });
+    if (!confirmado) return;
     if (playingId === audio.id) setPlayingId(null);
     const ok = await remove(audio.id);
     if (ok) toast.success('Audio eliminado');

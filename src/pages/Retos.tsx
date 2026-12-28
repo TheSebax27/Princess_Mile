@@ -5,10 +5,12 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useRetos } from '../hooks/useRetos';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 
 export function Retos() {
   const { retos, apiAvailable, loading, add, toggle, remove } = useRetos();
   const { puedeEditar } = useAuth();
+  const confirm = useConfirm();
   const [modal, setModal] = useState(false);
   const [titulo, setTitulo] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -21,6 +23,12 @@ export function Retos() {
     const ok = await add(titulo.trim(), descripcion.trim());
     if (ok) { toast.success('Reto agregado'); setModal(false); setTitulo(''); setDescripcion(''); }
     else toast.error('Error al agregar');
+  };
+
+  const handleDelete = async (id: string, titulo: string) => {
+    const ok = await confirm({ message: `¿Eliminar el reto "${titulo}"? No se puede deshacer.` });
+    if (!ok) return;
+    remove(id).then((eliminado) => eliminado ? toast.success('Eliminado') : toast.error('Error'));
   };
 
   return (
@@ -53,14 +61,16 @@ export function Retos() {
                 className="glass group relative overflow-hidden rounded-2xl p-5">
                 <div className="mb-2 flex items-start justify-between gap-3">
                   <h4 className="font-display text-lg font-semibold">{reto.titulo}</h4>
-                  <button onClick={() => toggle(reto.id, true).then((ok) => ok && toast.success('¡Reto completado!'))}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-border text-text-muted transition-colors hover:border-green-500 hover:text-green-400">
-                    <Check className="h-4 w-4" />
-                  </button>
+                  {puedeEditar && (
+                    <button onClick={() => toggle(reto.id, true).then((ok) => ok ? toast.success('¡Reto completado!') : toast.error('Error'))}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-border text-text-muted transition-colors hover:border-green-500 hover:text-green-400">
+                      <Check className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
                 {reto.descripcion && <p className="text-sm text-text-muted">{reto.descripcion}</p>}
                 {puedeEditar && (
-                  <button onClick={() => remove(reto.id).then((ok) => ok ? toast.success('Eliminado') : toast.error('Error'))}
+                  <button onClick={() => handleDelete(reto.id, reto.titulo)}
                     className="absolute right-2 bottom-2 rounded-full bg-black/50 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red">
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -94,7 +104,7 @@ export function Retos() {
                   </p>
                 )}
                 {puedeEditar && (
-                  <button onClick={() => toggle(reto.id, false)}
+                  <button onClick={() => toggle(reto.id, false).then((ok) => { if (!ok) toast.error('Error'); })}
                     className="absolute right-2 bottom-2 rounded-full bg-black/50 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-orange-500"
                     title="Marcar como pendiente">
                     <X className="h-3 w-3" />

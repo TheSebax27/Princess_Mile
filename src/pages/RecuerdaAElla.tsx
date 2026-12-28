@@ -5,11 +5,13 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useRecuerdaAElla } from '../hooks/useRecuerdaAElla';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 import { thumbnailUrl, fallbackAOriginal } from '../lib/image';
 
 export function RecuerdaAElla() {
   const { items, apiAvailable, uploading, add, remove } = useRecuerdaAElla();
   const { puedeEditar } = useAuth();
+  const confirm = useConfirm();
   const [modal, setModal] = useState(false);
   const [texto, setTexto] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -30,6 +32,12 @@ export function RecuerdaAElla() {
       toast.success('Agregado');
       setModal(false); setTexto(''); setFile(null); setPreview(null);
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Error al agregar'); }
+  };
+
+  const handleDelete = async (id: string) => {
+    const ok = await confirm({ message: '¿Eliminar este recuerdo? No se puede deshacer.' });
+    if (!ok) return;
+    remove(id).then((eliminado) => eliminado ? toast.success('Eliminado') : toast.error('Error'));
   };
 
   return (
@@ -72,7 +80,7 @@ export function RecuerdaAElla() {
               </motion.div>
             )}
             {puedeEditar && (
-              <button onClick={e => { e.stopPropagation(); remove(item.id).then(ok => ok ? toast.success('Eliminado') : toast.error('Error')); }}
+              <button onClick={e => { e.stopPropagation(); handleDelete(item.id); }}
                 className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 hover:bg-red">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

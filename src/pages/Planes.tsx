@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { usePlanes, type Plan, type PlanEstado } from '../hooks/usePlanes';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 import { thumbnailUrl, fallbackAOriginal } from '../lib/image';
 
 function formatFecha(iso: string) {
@@ -46,6 +47,7 @@ const ESTADOS: { value: PlanEstado; label: string }[] = [
 export function Planes() {
   const { planes, loading, apiAvailable, saving, create, update, remove, toggleEstado } = usePlanes();
   const { puedeEditar } = useAuth();
+  const confirm = useConfirm();
   const [form, setForm] = useState<FormState | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
@@ -107,6 +109,8 @@ export function Planes() {
   };
 
   const handleDelete = async (p: Plan) => {
+    const confirmado = await confirm({ message: `¿Eliminar el plan "${p.lugar}"? No se puede deshacer.` });
+    if (!confirmado) return;
     const ok = await remove(p.id, p.foto);
     if (ok) toast.success('Plan eliminado');
     else toast.error('No se pudo eliminar');

@@ -5,12 +5,14 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useLogros } from '../hooks/useLogros';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 
 const EMOJI_OPTIONS = ['🏆', '🎉', '❤️', '✈️', '🎵', '🍕', '💪', '🌟', '🎮', '📸', '🐾', '💍', '🎂', '🏠', '⚡'];
 
 export function Logros() {
   const { logros, apiAvailable, loading, add, unlock, remove } = useLogros();
   const { esAdmin } = useAuth();
+  const confirm = useConfirm();
   const [modal, setModal] = useState(false);
   const [titulo, setTitulo] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -24,6 +26,12 @@ export function Logros() {
     const ok = await add(titulo.trim(), descripcion.trim(), icono);
     if (ok) { toast.success('Logro creado'); setModal(false); setTitulo(''); setDescripcion(''); setIcono('🏆'); }
     else toast.error('Error');
+  };
+
+  const handleDelete = async (id: string, titulo: string) => {
+    const ok = await confirm({ message: `¿Eliminar el logro "${titulo}"? No se puede deshacer.` });
+    if (!ok) return;
+    remove(id).then((eliminado) => eliminado ? toast.success('Eliminado') : toast.error('Error'));
   };
 
   return (
@@ -68,7 +76,7 @@ export function Logros() {
                   </p>
                 )}
                 {esAdmin && (
-                  <button onClick={() => remove(logro.id).then((ok) => ok ? toast.success('Eliminado') : toast.error('Error'))}
+                  <button onClick={() => handleDelete(logro.id, logro.titulo)}
                     className="absolute right-2 top-2 rounded-full bg-black/50 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red">
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -96,11 +104,11 @@ export function Logros() {
                 {logro.descripcion && <p className="mt-1 text-xs text-text-muted">{logro.descripcion}</p>}
                 {esAdmin && (
                   <div className="mt-3 flex items-center justify-center gap-2">
-                    <button onClick={() => unlock(logro.id).then(() => toast.success('¡Logro desbloqueado! 🎉'))}
+                    <button onClick={() => unlock(logro.id).then((ok) => ok ? toast.success('¡Logro desbloqueado! 🎉') : toast.error('No se pudo desbloquear'))}
                       className="flex items-center gap-1.5 rounded-lg bg-yellow-500/20 px-3 py-1.5 text-xs text-yellow-400 transition-colors hover:bg-yellow-500/30">
                       <Unlock className="h-3 w-3" /> Desbloquear
                     </button>
-                    <button onClick={() => remove(logro.id).then((ok) => ok ? toast.success('Eliminado') : toast.error('Error'))}
+                    <button onClick={() => handleDelete(logro.id, logro.titulo)}
                       className="rounded-lg bg-white/[0.06] px-2 py-1.5 text-xs text-text-muted hover:bg-red/20 hover:text-red-bright">
                       <Trash2 className="h-3 w-3" />
                     </button>

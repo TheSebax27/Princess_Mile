@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ConfirmProvider } from './components/ui/ConfirmProvider';
 import { AppLayout } from './components/layout/AppLayout';
 import { Login } from './pages/Login';
 import { ResetPassword } from './pages/ResetPassword';
@@ -77,17 +78,19 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            style: {
-              background: '#151515',
-              color: '#fff',
-              border: '1px solid #242424',
-            },
-          }}
-        />
-        <Gate />
+        <ConfirmProvider>
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              style: {
+                background: '#151515',
+                color: '#fff',
+                border: '1px solid #242424',
+              },
+            }}
+          />
+          <Gate />
+        </ConfirmProvider>
       </AuthProvider>
     </BrowserRouter>
   );

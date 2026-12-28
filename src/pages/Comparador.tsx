@@ -5,10 +5,12 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useComparador } from '../hooks/useComparador';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 
 export function Comparador() {
   const { items, apiAvailable, add, answer, reveal, remove } = useComparador();
   const { puedeEditar, esAdmin } = useAuth();
+  const confirm = useConfirm();
   const [modal, setModal] = useState(false);
   const [pregunta, setPregunta] = useState('');
 
@@ -17,6 +19,12 @@ export function Comparador() {
     const ok = await add(pregunta.trim());
     if (ok) { toast.success('Pregunta agregada'); setModal(false); setPregunta(''); }
     else toast.error('Error');
+  };
+
+  const handleDelete = async (id: string, pregunta: string) => {
+    const ok = await confirm({ message: `¿Eliminar la pregunta "${pregunta}"? No se puede deshacer.` });
+    if (!ok) return;
+    remove(id).then((eliminado) => eliminado ? toast.success('Eliminada') : toast.error('Error'));
   };
 
   return (
@@ -70,7 +78,14 @@ export function Comparador() {
                     <p className="text-center text-sm text-text-muted">✓ Respondido</p>
                   ) : puedeEditar ? (
                     <input type="text" placeholder="Tu respuesta..."
-                      onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) { answer(item.id, 'respuesta_el', (e.target as HTMLInputElement).value.trim()); (e.target as HTMLInputElement).value = ''; } }}
+                      onKeyDown={(e) => {
+                        const input = e.target as HTMLInputElement;
+                        if (e.key === 'Enter' && input.value.trim()) {
+                          const valor = input.value.trim();
+                          answer(item.id, 'respuesta_el', valor).then((ok) => { if (!ok) toast.error('No se pudo guardar tu respuesta'); });
+                          input.value = '';
+                        }
+                      }}
                       className="w-full rounded-lg border border-border bg-panel/70 px-3 py-2 text-center text-sm text-white placeholder:text-text-muted focus:border-blue-500/60 focus:outline-none" />
                   ) : (
                     <p className="text-center text-xs text-text-muted/50">Esperando...</p>
@@ -83,7 +98,14 @@ export function Comparador() {
                     <p className="text-center text-sm text-text-muted">✓ Respondido</p>
                   ) : puedeEditar ? (
                     <input type="text" placeholder="Tu respuesta..."
-                      onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) { answer(item.id, 'respuesta_ella', (e.target as HTMLInputElement).value.trim()); (e.target as HTMLInputElement).value = ''; } }}
+                      onKeyDown={(e) => {
+                        const input = e.target as HTMLInputElement;
+                        if (e.key === 'Enter' && input.value.trim()) {
+                          const valor = input.value.trim();
+                          answer(item.id, 'respuesta_ella', valor).then((ok) => { if (!ok) toast.error('No se pudo guardar tu respuesta'); });
+                          input.value = '';
+                        }
+                      }}
                       className="w-full rounded-lg border border-border bg-panel/70 px-3 py-2 text-center text-sm text-white placeholder:text-text-muted focus:border-pink-500/60 focus:outline-none" />
                   ) : (
                     <p className="text-center text-xs text-text-muted/50">Esperando...</p>
@@ -94,14 +116,14 @@ export function Comparador() {
 
             {/* Reveal button */}
             {!item.revelado && item.respuesta_el && item.respuesta_ella && puedeEditar && (
-              <button onClick={() => reveal(item.id).then(() => toast.success('¡Revelado!'))}
+              <button onClick={() => reveal(item.id).then((ok) => ok ? toast.success('¡Revelado!') : toast.error('No se pudo revelar'))}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform hover:-translate-y-0.5">
                 <Eye className="h-4 w-4" /> Revelar respuestas
               </button>
             )}
 
             {esAdmin && (
-              <button onClick={() => remove(item.id).then((ok) => ok ? toast.success('Eliminada') : toast.error('Error'))}
+              <button onClick={() => handleDelete(item.id, item.pregunta)}
                 className="absolute right-2 top-2 rounded-full bg-black/50 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red">
                 <Trash2 className="h-3 w-3" />
               </button>

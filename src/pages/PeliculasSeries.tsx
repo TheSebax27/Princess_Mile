@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { usePelis } from '../hooks/usePelis';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 import { thumbnailUrl, fallbackAOriginal } from '../lib/image';
 
 function Stars({ value, onChange }: { value: number | null; onChange?: (v: number) => void }) {
@@ -22,7 +23,8 @@ function Stars({ value, onChange }: { value: number | null; onChange?: (v: numbe
 
 export function PeliculasSeries() {
   const { pelis, apiAvailable, uploading, add, update, remove } = usePelis();
-  const { puedeEditar, rol } = useAuth();
+  const { puedeEditar } = useAuth();
+  const confirm = useConfirm();
   const [modal, setModal] = useState(false);
   const [titulo, setTitulo] = useState('');
   const [tipo, setTipo] = useState<'pelicula' | 'serie'>('pelicula');
@@ -40,7 +42,16 @@ export function PeliculasSeries() {
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Error'); }
   };
 
-  const ratingField = rol === 'admin' ? 'rating_el' : 'rating_ella';
+  const calificar = (id: string, campo: 'rating_el' | 'rating_ella', valor: number) => {
+    const cambio = campo === 'rating_el' ? { rating_el: valor } : { rating_ella: valor };
+    update(id, cambio).then((ok) => { if (!ok) toast.error('No se pudo guardar la calificación'); });
+  };
+
+  const handleDelete = async (id: string, titulo: string) => {
+    const ok = await confirm({ message: `¿Eliminar "${titulo}"? No se puede deshacer.` });
+    if (!ok) return;
+    remove(id).then((eliminado) => eliminado ? toast.success('Eliminada') : toast.error('Error'));
+  };
 
   return (
     <div>
@@ -83,14 +94,14 @@ export function PeliculasSeries() {
                   </div>
                   <h4 className="font-display text-sm font-semibold">{p.titulo}</h4>
                   {puedeEditar && (
-                    <button onClick={() => update(p.id, { vista: true }).then((ok) => ok && toast.success('¡Vista!'))}
+                    <button onClick={() => update(p.id, { vista: true }).then((ok) => ok ? toast.success('¡Vista!') : toast.error('Error'))}
                       className="mt-3 flex items-center gap-1.5 rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs text-text-muted transition-colors hover:bg-green-500/20 hover:text-green-400">
                       <Eye className="h-3 w-3" /> Marcar como vista
                     </button>
                   )}
                 </div>
                 {puedeEditar && (
-                  <button onClick={() => remove(p.id).then((ok) => ok ? toast.success('Eliminada') : toast.error('Error'))}
+                  <button onClick={() => handleDelete(p.id, p.titulo)}
                     className="absolute right-2 top-2 rounded-full bg-black/70 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red">
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -124,23 +135,23 @@ export function PeliculasSeries() {
                   <div className="mt-2 flex items-center gap-4">
                     <div>
                       <span className="text-[10px] text-text-muted">Él</span>
-                      <Stars value={p.rating_el} onChange={ratingField === 'rating_el' ? (v) => update(p.id, { rating_el: v }) : undefined} />
+                      <Stars value={p.rating_el} onChange={puedeEditar ? (v) => calificar(p.id, 'rating_el', v) : undefined} />
                     </div>
                     <div>
                       <span className="text-[10px] text-text-muted">Ella</span>
-                      <Stars value={p.rating_ella} onChange={ratingField === 'rating_ella' ? (v) => update(p.id, { rating_ella: v }) : undefined} />
+                      <Stars value={p.rating_ella} onChange={puedeEditar ? (v) => calificar(p.id, 'rating_ella', v) : undefined} />
                     </div>
                   </div>
                   {p.comentario && <p className="mt-2 text-xs italic text-text-muted">"{p.comentario}"</p>}
                   {puedeEditar && !p.comentario && (
                     <button onClick={() => {
                       const c = prompt('Comentario sobre esta peli/serie:');
-                      if (c) update(p.id, { comentario: c });
+                      if (c) update(p.id, { comentario: c }).then((ok) => { if (!ok) toast.error('No se pudo guardar el comentario'); });
                     }} className="mt-2 text-[10px] text-text-muted/50 hover:text-text-muted">+ Agregar comentario</button>
                   )}
                 </div>
                 {puedeEditar && (
-                  <button onClick={() => remove(p.id).then((ok) => ok ? toast.success('Eliminada') : toast.error('Error'))}
+                  <button onClick={() => handleDelete(p.id, p.titulo)}
                     className="absolute right-2 top-2 rounded-full bg-black/70 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red">
                     <Trash2 className="h-3 w-3" />
                   </button>

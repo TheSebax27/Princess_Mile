@@ -212,7 +212,7 @@ Al hacer clic en una imagen, se muestra el texto superpuesto.
 
 ### Contador de relación (Home)
 Widget en tiempo real en `Home.tsx` que cuenta días/horas/minutos/segundos desde el
-7 de mayo de 2026. Usa `setInterval(1000)` con cleanup.
+14 de mayo de 2026. Usa `setInterval(1000)` con cleanup.
 
 ### Compañeros (`/companeros`)
 Mascotas de la pareja. Tabla `companeros` + bucket `companeros-fotos`. Cada mascota

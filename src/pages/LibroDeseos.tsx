@@ -5,10 +5,12 @@ import toast from 'react-hot-toast';
 import { SectionTitle } from '../components/ui/GlassCard';
 import { useDeseos } from '../hooks/useDeseos';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from '../components/ui/ConfirmProvider';
 
 export function LibroDeseos() {
   const { deseos, apiAvailable, loading, add, toggle, remove } = useDeseos();
   const { puedeEditar } = useAuth();
+  const confirm = useConfirm();
   const [nuevo, setNuevo] = useState('');
   const [agregando, setAgregando] = useState(false);
 
@@ -19,6 +21,12 @@ export function LibroDeseos() {
     if (ok) { toast.success('Deseo agregado'); setNuevo(''); }
     else toast.error('No se pudo agregar');
     setAgregando(false);
+  };
+
+  const handleDelete = async (id: string, texto: string) => {
+    const ok = await confirm({ message: `¿Eliminar el deseo "${texto}"? No se puede deshacer.` });
+    if (!ok) return;
+    remove(id).then((eliminado) => eliminado ? toast.success('Eliminado') : toast.error('Error'));
   };
 
   const pendientes = deseos.filter(d => !d.cumplido);
@@ -67,7 +75,7 @@ export function LibroDeseos() {
                 transition={{ delay: i * 0.04, duration: 0.35 }}
                 className="glass group flex items-center gap-4 rounded-xl px-5 py-4">
                 {puedeEditar ? (
-                  <button onClick={() => toggle(d.id, true).then(ok => ok && toast.success('Cumplido'))}
+                  <button onClick={() => toggle(d.id, true).then(ok => ok ? toast.success('Cumplido') : toast.error('Error'))}
                     className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-red/40 text-transparent transition-colors hover:border-red hover:bg-red/20 hover:text-red-bright">
                     <Check className="h-3.5 w-3.5" />
                   </button>
@@ -76,7 +84,7 @@ export function LibroDeseos() {
                 )}
                 <span className="flex-1 text-sm">{d.texto}</span>
                 {puedeEditar && (
-                  <button onClick={() => remove(d.id).then(ok => ok ? toast.success('Eliminado') : toast.error('Error'))}
+                  <button onClick={() => handleDelete(d.id, d.texto)}
                     className="text-text-muted opacity-0 transition-opacity group-hover:opacity-100 hover:text-red-bright">
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -100,7 +108,7 @@ export function LibroDeseos() {
                 transition={{ delay: i * 0.04 }}
                 className="glass group flex items-center gap-4 rounded-xl px-5 py-4 opacity-60">
                 {puedeEditar ? (
-                  <button onClick={() => toggle(d.id, false)}
+                  <button onClick={() => toggle(d.id, false).then(ok => { if (!ok) toast.error('Error'); })}
                     className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red/20 text-red-bright">
                     <Check className="h-3.5 w-3.5" />
                   </button>
@@ -111,7 +119,7 @@ export function LibroDeseos() {
                 )}
                 <span className="flex-1 text-sm line-through">{d.texto}</span>
                 {puedeEditar && (
-                  <button onClick={() => remove(d.id).then(ok => ok ? toast.success('Eliminado') : toast.error('Error'))}
+                  <button onClick={() => handleDelete(d.id, d.texto)}
                     className="text-text-muted opacity-0 transition-opacity group-hover:opacity-100 hover:text-red-bright">
                     <Trash2 className="h-4 w-4" />
                   </button>
