@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { motion } from 'framer-motion';
-import { Loader2, Eye, EyeOff, Lock, ArrowRight } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { AnimatedBackground } from '../components/ui/AnimatedBackground';
+import { AuthShell } from '../components/auth/AuthShell';
 import { traducirErrorAuth } from '../lib/authErrors';
 
 export function ResetPassword() {
@@ -31,43 +30,23 @@ export function ResetPassword() {
   };
 
   return (
-    <div className="login-stage">
-      <AnimatedBackground />
+    <AuthShell>
+      <h1 className="auth-title">
+        <span>Casi listo</span>
+        elige tu contraseña nueva
+      </h1>
 
-      <motion.div
-        initial={{ opacity: 0, y: 28, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1], delay: 0.15 }}
-        className="login-card"
-      >
-        <div className="icon-ring">
-          <Lock size={28} color="#ff2d3a" />
-        </div>
-
-        <h1 className="font-display text-[28px] font-bold tracking-[0.2px] text-[#f3ede9] sm:text-[32px]">
-          Nueva contraseña
-        </h1>
-
-        <div className="login-divider">
-          <span className="login-divider-line" />
-          <span className="login-divider-diamond" />
-          <span className="login-divider-line" />
-        </div>
-
-        <p className="mb-7 text-[14.5px] leading-relaxed text-[#9c9096]">
-          Elegí una contraseña nueva para tu cuenta.
-        </p>
-
-        <form onSubmit={handleSubmit} className="w-full text-left">
-          <div className="login-field mb-4">
-            <span className="login-field-icon-left">
-              <Lock size={17} />
-            </span>
+      <form onSubmit={handleSubmit}>
+        <div className="auth-group">
+          <label htmlFor="auth-nueva">Contraseña nueva</label>
+          <div className="auth-field">
+            <Lock size={18} />
             <input
+              id="auth-nueva"
               type={showPwd ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
+              placeholder="Mínimo 6 caracteres"
               required
               minLength={6}
               autoComplete="new-password"
@@ -76,35 +55,20 @@ export function ResetPassword() {
             <button
               type="button"
               onClick={() => setShowPwd(!showPwd)}
-              className="login-field-icon-right"
-              tabIndex={-1}
+              className="auth-eye"
+              aria-label={showPwd ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             >
               {showPwd ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
+        </div>
 
-          <button type="submit" disabled={cargando} className="btn-enter">
-            {cargando ? (
-              <Loader2 className="h-[17px] w-[17px] animate-spin" />
-            ) : (
-              <>
-                Guardar contraseña
-                <ArrowRight size={17} />
-              </>
-            )}
-          </button>
-        </form>
+        <button type="submit" disabled={cargando} className="auth-submit">
+          {cargando ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Guardar contraseña'}
+        </button>
+      </form>
 
-        {error && (
-          <motion.p
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-3 text-center text-xs text-[#ff3b48]"
-          >
-            {error}
-          </motion.p>
-        )}
-      </motion.div>
-    </div>
+      {error && <p className="auth-message auth-error" role="alert">{error}</p>}
+    </AuthShell>
   );
 }

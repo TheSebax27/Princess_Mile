@@ -2,6 +2,7 @@
 // no desentonen con el resto de la web, que está toda en español.
 const TRADUCCIONES: [string, string][] = [
   ['Invalid login credentials', 'Correo o contraseña incorrectos.'],
+  ['Email link is invalid or has expired', 'El enlace venció o ya se usó. Pide uno nuevo.'],
   ['Email not confirmed', 'Todavía no confirmaste tu correo.'],
   ['User already registered', 'Ese correo ya está registrado.'],
   ['Password should be at least 6 characters', 'La contraseña debe tener al menos 6 caracteres.'],

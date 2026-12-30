@@ -49,9 +49,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pauseAuthListener = () => { authPausedRef.current = true; };
   const resumeAuthListener = () => { authPausedRef.current = false; };
 
-  const cargarUsuario = async (authId: string) => {
+  const creandoPerfilRef = useRef(false);
+
+  const cargarUsuario = async (user: Session['user']) => {
     if (!supabase) return;
-    const { data } = await supabase.from('usuarios').select('*').eq('auth_id', authId).maybeSingle();
+    const buscar = () => supabase!.from('usuarios').select('*').eq('auth_id', user.id).maybeSingle();
+    let { data } = await buscar();
+
+    // Cuenta recién registrada: el perfil se crea en la primera sesión, que puede
+    // llegar después de confirmar el correo.
+    if (!data && user.user_metadata?.registro_pendiente) {
+      // Otra llamada ya lo está creando: que sea ella la que actualice el estado
+      if (creandoPerfilRef.current) return;
+      creandoPerfilRef.current = true;
+      // Siempre "visualizador": nadie puede auto-asignarse admin/editor desde acá
+      const { error } = await supabase
+        .from('usuarios')
+        .insert({ auth_id: user.id, nombre: user.user_metadata.nombre, rol: 'visualizador' });
+      if (!error) await supabase.auth.updateUser({ data: { registro_pendiente: false } });
+      ({ data } = await buscar());
+      creandoPerfilRef.current = false;
+    }
+
     setUsuario((data as Usuario | null) ?? null);
   };
 
@@ -79,7 +98,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signup = async (email: string, password: string, nombre: string): Promise<AuthResult> => {
     if (!supabase) return { ok: false, error: 'Supabase no está configurado' };
-    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: { nombre: nombre.trim(), registro_pendiente: true },
+        emailRedirectTo: window.location.origin,
+      },
+    });
     if (error) return { ok: false, error: error.message };
     if (!data.user) return { ok: false, error: 'No se pudo crear la cuenta' };
 
@@ -88,9 +114,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { ok: true, requiereConfirmacion: true };
     }
 
-    // Siempre "visualizador": nadie puede auto-asignarse admin/editor desde acá
-    await supabase.from('usuarios').insert({ auth_id: data.user.id, nombre: nombre.trim(), rol: 'visualizador' });
-    await cargarUsuario(data.user.id);
     localStorage.setItem(KEY_LOGIN_AT, String(Date.now()));
     return { ok: true };
   };
@@ -120,7 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
-      if (data.session) cargarUsuario(data.session.user.id);
+      if (data.session) cargarUsuario(data.session.user);
       setLoading(false);
     });
 
@@ -128,7 +151,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (authPausedRef.current) return;
       if (event === 'PASSWORD_RECOVERY') setRecuperando(true);
       setSession(s);
-      if (s) cargarUsuario(s.user.id);
+      // Fuera del callback: llamar a Supabase dentro de él puede bloquear la sesión
+      if (s) setTimeout(() => cargarUsuario(s.user), 0);
       else setUsuario(null);
     });
 

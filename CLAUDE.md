@@ -291,15 +291,12 @@ no se usa en ningún componente pero su definición CSS se mantiene por compatib
 
 ## Login rediseñado
 
-`src/pages/Login.tsx` — diseño premium con:
-- Card glassmorphism oscura con borde rojo sutil y sombra de glow
-- Anillo con corazón latiendo (heartbeat) y onda expansiva
-- Divisor con líneas degradadas y diamante rojo central
-- Campos con iconos a la izquierda (User, Lock) y toggle ojo para contraseña
-- Botón "Entrar" con gradiente rojo y efecto sheen (brillo que recorre el botón)
-- Botón de huella digital decorativo
-- Toggle "Crear cuenta" / "Entrá" — toda la lógica de auth sigue igual (`login()`,
-  `signup()`, manejo de errores, confirmación de correo)
+`Login.tsx` y `ResetPassword.tsx` usan `src/components/auth/AuthShell.tsx` + `auth.css`:
+pantalla espacial roja a dos columnas en PC (≥900px) y apilada en móvil. El fondo son
+dos SVG propios en `src/assets/login/` (`espacio.svg` y `espacio-movil.svg`). Debajo del
+correo va "¿La olvidaste?" y abajo "Crear una cuenta" (no hay login con Google/Facebook).
+Al registrarse, el nombre va en `user_metadata` y la fila de `usuarios` se crea en la
+primera sesión (`cargarUsuario`), también si Supabase pide confirmar el correo.
 
 ## Convenciones
 
