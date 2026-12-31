@@ -19,6 +19,7 @@ interface AuthContextValue {
   rol: Rol | null;
   puedeEditar: boolean;
   esAdmin: boolean;
+  esEmisor: boolean;
   duracionSesion: DuracionSesion;
   setDuracionSesion: (d: DuracionSesion) => void;
   login: (email: string, password: string) => Promise<AuthResult>;
@@ -186,6 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         rol,
         puedeEditar: rol === 'admin' || rol === 'editor',
         esAdmin: rol === 'admin',
+        esEmisor: usuario?.es_emisor ?? false,
         duracionSesion,
         setDuracionSesion,
         login,

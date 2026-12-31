@@ -304,3 +304,9 @@ primera sesión (`cargarUsuario`), también si Supabase pide confirmar el correo
   está en español; identificadores de código (funciones, hooks) en inglés/camelCase.
 - No hay tests configurados.
 - No hay ESLint, se usa `oxlint` (`.oxlintrc.json`).
+
+### Cupones (`/cupones`) y reclamos
+Tablas `cupones` y `reclamos` (`supabase/agregar_cupones_reclamos.sql`). La columna
+`usuarios.es_emisor` marca la cuenta de Sebastián: crea y borra cupones y ve los
+reclamos en el Home (`MeIgnoras.tsx`); la otra cuenta canjea y reclama. Los mensajes
+están en `src/data/mensajesNoTeIgnoro.ts`.

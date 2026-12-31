@@ -197,4 +197,14 @@ export interface Usuario {
   auth_id: string;
   nombre: string;
   rol: Rol;
+  es_emisor?: boolean;
+}
+
+export interface Cupon {
+  id: string;
+  titulo: string;
+  descripcion: string;
+  vence: string | null;
+  canjeado_en: string | null;
+  created_at: string;
 }

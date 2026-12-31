@@ -5,6 +5,7 @@ import { Mail, Image as ImageIcon, Music, ArrowRight, Heart, FileDown, Loader2, 
 import toast from 'react-hot-toast';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Hoy } from '../components/home/Hoy';
+import { MeIgnoras } from '../components/home/MeIgnoras';
 import { useSupabaseTable } from '../hooks/useSupabaseTable';
 import { useGallery } from '../hooks/useGallery';
 import { useResumenMilena } from '../hooks/useResumenMilena';
@@ -215,6 +216,8 @@ export function Home() {
       </motion.div>
 
       <Hoy />
+
+      <MeIgnoras />
 
       {/* Cards */}
       <motion.div

@@ -25,6 +25,7 @@ import {
   Trophy,
   HeartHandshake,
   ChevronDown,
+  Ticket,
 } from 'lucide-react';
 import clsx from 'clsx';
 import type { LucideIcon } from 'lucide-react';
@@ -52,6 +53,7 @@ const sections: (NavItem | NavGroup)[] = [
     label: 'Para Ella',
     items: [
       { to: '/mensajes', label: 'Mensajes', icon: Mail },
+      { to: '/cupones', label: 'Cupones', icon: Ticket },
       { to: '/galeria', label: 'Galería', icon: Image },
       { to: '/recuerda', label: 'Me Recuerda a Ella', icon: Sparkles },
       { to: '/quien-es', label: 'Quién es', icon: Flower2 },
